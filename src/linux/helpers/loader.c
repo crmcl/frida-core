@@ -105,23 +105,47 @@ yszint_main (void * user_data)
 
   if (ctx->agent_handle == NULL)
   {
-    char agent_path[32];
+    char agent_path_buf[128];
+    const char * agent_path;
     const void * pretend_caller_addr = libc->close;
+    bool use_temp_file = false;
 
     agent_codefd = yszint_receive_fd (ctrlfd, libc);
     if (agent_codefd == -1)
       goto beach;
 
     /*
-     * Spell out our PID instead of using /proc/self so the path resolves the same
-     * from outside the process. An attached debugger handles the dynamic linker's
-     * library-load event by reading the new object from this path; with /proc/self
-     * that read hits the debugger's own fd table and fails, wedging the thread mid
-     * dlopen (), so the agent never finishes loading.
+     * Android 16+ rejects dlopen from /proc/self/fd/ paths, so the HOST has
+     * already written the agent to a temp file at ctx->temp_file_path; use that
+     * path directly. Fall back to the PID-explicit /proc/<pid>/fd path
+     * (upstream 17.12, f51327fa) rather than /proc/self: an attached debugger
+     * handling the dynamic linker's library-load event reads the new object
+     * from this path, and /proc/self would hit the debugger's own fd table and
+     * wedge the thread mid dlopen ().
      */
-    libc->sprintf (agent_path, "/proc/%d/fd/%d", yszint_getpid (), agent_codefd);
+    if (ctx->temp_file_path != NULL && ctx->temp_file_path[0] != '\0')
+    {
+      /* Use the temp file path provided by the server */
+      int i;
+      for (i = 0; ctx->temp_file_path[i] && i < 127; i++)
+        agent_path_buf[i] = ctx->temp_file_path[i];
+      agent_path_buf[i] = '\0';
+      agent_path = agent_path_buf;
+      use_temp_file = true;
+    }
+    else
+    {
+      /* Fallback: PID-explicit fd path (upstream 17.12 fix), not /proc/self */
+      libc->sprintf (agent_path_buf, "/proc/%d/fd/%d", yszint_getpid (), agent_codefd);
+      agent_path = agent_path_buf;
+    }
 
     ctx->agent_handle = libc->dlopen (agent_path, libc->dlopen_flags, pretend_caller_addr);
+
+    /* Cleanup temp file after dlopen (library is loaded into memory) */
+    if (use_temp_file && libc->unlink != NULL)
+      libc->unlink (agent_path);
+
     if (ctx->agent_handle == NULL)
       goto dlopen_failed;
 

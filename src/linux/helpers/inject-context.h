@@ -62,6 +62,7 @@ struct _YszintLoaderContext
   const char * agent_entrypoint;
   const char * agent_data;
   const char * fallback_address;
+  const char * temp_file_path; /* Android 16+: HOST-created temp file path for dlopen */
   YszintLibcApi * libc;
 
   pthread_t worker;
@@ -86,6 +87,14 @@ struct _YszintLibcApi
 
   int (* pthread_create) (pthread_t * thread, const pthread_attr_t * attr, void * (* start_routine) (void *), void * arg);
   int (* pthread_detach) (pthread_t thread);
+
+  /* File I/O for Android 16+ temp file workaround */
+  int (* open) (const char * pathname, int flags, ...);
+  ssize_t (* read) (int fd, void * buf, size_t count);
+  ssize_t (* write) (int fd, const void * buf, size_t count);
+  int (* unlink) (const char * pathname);
+  off_t (* lseek) (int fd, off_t offset, int whence);
+  int (* fstat) (int fd, void * statbuf);
 
   void * (* dlopen) (const char * filename, int flags, const void * caller_addr);
   int dlopen_flags;

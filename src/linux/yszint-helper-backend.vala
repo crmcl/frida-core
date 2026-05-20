@@ -892,7 +892,19 @@ namespace Yszint {
 
 		public async RemoteAgent inject (InjectSpec spec, Cancellable? cancellable) throws Error, IOError {
 			string fallback_address = make_fallback_address ();
-			LoaderLayout loader_layout = compute_loader_layout (spec, fallback_address);
+
+			/* Android 16+ fix: Write agent to temp file that target process can access.
+			 * Use target's namespace path for writing but regular path for dlopen. */
+			string temp_file_name = ".yszint-agent-%u.so".printf (pid);
+			string temp_file_path = "/data/local/tmp/" + temp_file_name;
+			string host_write_path = "/proc/%u/root/data/local/tmp/%s".printf (pid, temp_file_name);
+			try {
+				yield write_agent_to_temp_file (spec.library_so, host_write_path, cancellable);
+			} catch (GLib.Error e) {
+				temp_file_path = "";  /* Fall back to fd method */
+			}
+
+			LoaderLayout loader_layout = compute_loader_layout (spec, fallback_address, temp_file_path);
 
 			BootstrapResult bootstrap_result = yield bootstrap (loader_layout.size, cancellable);
 			uint64 loader_base = (uintptr) bootstrap_result.context.allocation_base;
@@ -907,16 +919,24 @@ namespace Yszint {
 				loader_ctx.agent_entrypoint = (string *) (loader_base + loader_layout.agent_entrypoint_offset);
 				loader_ctx.agent_data = (string *) (loader_base + loader_layout.agent_data_offset);
 				loader_ctx.fallback_address = (string *) (loader_base + loader_layout.fallback_address_offset);
+				loader_ctx.temp_file_path = (string *) (loader_base + loader_layout.temp_file_path_offset);
 				loader_ctx.libc = (HelperLibcApi *) (loader_base + loader_layout.libc_api_offset);
 				write_memory (loader_base + loader_layout.ctx_offset, (uint8[]) &loader_ctx);
 				write_memory (loader_base + loader_layout.libc_api_offset, (uint8[]) &bootstrap_result.libc);
 				write_memory_string (loader_base + loader_layout.agent_entrypoint_offset, spec.entrypoint);
 				write_memory_string (loader_base + loader_layout.agent_data_offset, spec.data);
 				write_memory_string (loader_base + loader_layout.fallback_address_offset, fallback_address);
+				write_memory_string (loader_base + loader_layout.temp_file_path_offset, temp_file_path);
 
 				return yield launch_loader (FROM_SCRATCH, spec, bootstrap_result, null, fallback_address, loader_layout,
 					cancellable);
 			} catch (GLib.Error error) {
+				/* Cleanup temp file on failure */
+				if (temp_file_path.length > 0) {
+					string unlink_path = "/proc/%u/root%s".printf (pid, temp_file_path);
+					try { FileUtils.unlink (unlink_path); } catch (GLib.Error e) {}
+				}
+
 				try {
 					yield deallocate_memory ((uintptr) bootstrap_result.libc.munmap, loader_base, loader_layout.size,
 						null);
@@ -934,7 +954,8 @@ namespace Yszint {
 			BootstrapResult bootstrap_result = old_agent.bootstrap_result;
 
 			string fallback_address = make_fallback_address ();
-			LoaderLayout loader_layout = compute_loader_layout (spec, fallback_address);
+			string temp_file_path = "";  /* Rejuvenate reuses existing agent, no temp file needed */
+			LoaderLayout loader_layout = compute_loader_layout (spec, fallback_address, temp_file_path);
 			uint64 loader_base = (uintptr) bootstrap_result.context.allocation_base;
 			uint64 loader_ctrlfds_location = loader_base + loader_layout.ctx_offset;
 
@@ -972,9 +993,10 @@ namespace Yszint {
 			public size_t agent_entrypoint_offset;
 			public size_t agent_data_offset;
 			public size_t fallback_address_offset;
+			public size_t temp_file_path_offset;
 		}
 
-		private LoaderLayout compute_loader_layout (InjectSpec spec, string fallback_address) {
+		private LoaderLayout compute_loader_layout (InjectSpec spec, string fallback_address, string temp_file_path) {
 			var layout = LoaderLayout ();
 
 			unowned uint8[] code = Yszint.Data.HelperBackend.get_loader_bin_blob ().data;
@@ -983,6 +1005,7 @@ namespace Yszint {
 
 			size_t agent_entrypoint_size = spec.entrypoint.data.length + 1;
 			size_t agent_data_size = spec.data.data.length + 1;
+			size_t temp_file_path_size = temp_file_path.data.length + 1;
 
 			size_t data_size = 0;
 			data_size += sizeof (HelperLoaderContext);
@@ -990,6 +1013,7 @@ namespace Yszint {
 			data_size += agent_entrypoint_size;
 			data_size += agent_data_size;
 			data_size += fallback_address.data.length + 1;
+			data_size += temp_file_path_size;
 			data_size = round_size_to_page_size (data_size);
 
 			layout.size = code_size + data_size;
@@ -999,8 +1023,34 @@ namespace Yszint {
 			layout.agent_entrypoint_offset = layout.libc_api_offset + sizeof (HelperLibcApi);
 			layout.agent_data_offset = layout.agent_entrypoint_offset + agent_entrypoint_size;
 			layout.fallback_address_offset = layout.agent_data_offset + agent_data_size;
+			layout.temp_file_path_offset = layout.fallback_address_offset + (fallback_address.data.length + 1);
 
 			return layout;
+		}
+
+		private async void write_agent_to_temp_file (FileDescriptorBased library_so, string path, Cancellable? cancellable) throws GLib.Error {
+			int fd = library_so.get_fd ();
+			Posix.lseek (fd, 0, Posix.SEEK_SET);
+
+			var output_file = File.new_for_path (path);
+			var output = output_file.replace (null, false, FileCreateFlags.NONE, cancellable);
+			try {
+				var input = new UnixInputStream (fd, false);
+				output.splice (input, OutputStreamSpliceFlags.NONE, cancellable);
+				output.close (cancellable);
+				Posix.chmod (path, 0755);
+
+				/* Set SELinux context so target process can access the file.
+				 * Use apk_data_file which is accessible by most app contexts. */
+				try {
+					Process.spawn_command_line_sync ("chcon u:object_r:apk_data_file:s0 " + path);
+				} catch (SpawnError e) {
+					/* Non-fatal - some devices may not have chcon or SELinux */
+				}
+			} catch (GLib.Error e) {
+				try { FileUtils.unlink (path); } catch (GLib.Error e2) {}
+				throw e;
+			}
 		}
 
 		private async RemoteAgent launch_loader (LoaderLaunch launch, InjectSpec spec, BootstrapResult bres,
@@ -1753,6 +1803,7 @@ namespace Yszint {
 		string * agent_entrypoint;
 		string * agent_data;
 		string * fallback_address;
+		string * temp_file_path;  // Android 16+: HOST-created temp file path for dlopen
 		HelperLibcApi * libc;
 
 		void * worker;
@@ -1776,6 +1827,14 @@ namespace Yszint {
 
 		void * pthread_create;
 		void * pthread_detach;
+
+		/* File I/O for Android 16+ temp file workaround (Patch A) */
+		void * open;
+		void * read;
+		void * write;
+		void * unlink;
+		void * lseek;
+		void * fstat;
 
 		void * dlopen;
 		int dlopen_flags;
