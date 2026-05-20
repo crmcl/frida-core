@@ -1396,6 +1396,8 @@ namespace Yszint {
 
 		private const string CHROME_ZYGOTE_PACKAGE_NAME = "com.android.chrome_zygote";
 
+		private static int android_api_level = -1;
+
 		public RoboLauncher (LinuxHostSession host_session, Cancellable io_cancellable) {
 			Object (
 				host_session: host_session,
@@ -1412,7 +1414,36 @@ namespace Yszint {
 			gating_cancelled ();
 		}
 
+		private static int get_android_api_level () {
+			if (android_api_level != -1)
+				return android_api_level;
+
+			android_api_level = 0;
+			try {
+				string output;
+				GLib.Process.spawn_command_line_sync ("getprop ro.build.version.sdk", out output, null, null);
+				android_api_level = int.parse (output.strip ());
+			} catch (GLib.Error e) {
+				android_api_level = 0;
+			}
+			return android_api_level;
+		}
+
 		public async void preload (Cancellable? cancellable) throws Error, IOError {
+			// Environment variable to force-disable zymbiote (for debugging)
+			if (Environment.get_variable ("YSZINT_NO_ZYMBIOTE") != null) {
+				return;
+			}
+
+			// Android 16+ (API 36+): Zymbiote injection is broken due to ART changes.
+			// Attempting injection crashes ALL zygote-forked apps with SIGSEGV.
+			// Skip zymbiote entirely - spawn() won't work, but attach/inject will.
+			int api_level = get_android_api_level ();
+			if (api_level >= 36) {
+				stderr.printf ("yszint: Skipping zymbiote on Android %d - spawn disabled\n", api_level);
+				return;
+			}
+
 			yield ensure_loaded (cancellable);
 		}
 
