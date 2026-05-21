@@ -909,6 +909,7 @@ namespace Yszint {
 			BootstrapResult bootstrap_result = yield bootstrap (loader_layout.size, cancellable);
 			uint64 loader_base = (uintptr) bootstrap_result.context.allocation_base;
 
+			RemoteAgent agent = null;
 			try {
 				unowned uint8[] loader_code = Yszint.Data.HelperBackend.get_loader_bin_blob ().data;
 				write_memory (loader_base, loader_code);
@@ -928,7 +929,7 @@ namespace Yszint {
 				write_memory_string (loader_base + loader_layout.fallback_address_offset, fallback_address);
 				write_memory_string (loader_base + loader_layout.temp_file_path_offset, temp_file_path);
 
-				return yield launch_loader (FROM_SCRATCH, spec, bootstrap_result, null, fallback_address, loader_layout,
+				agent = yield launch_loader (FROM_SCRATCH, spec, bootstrap_result, null, fallback_address, loader_layout,
 					cancellable);
 			} catch (GLib.Error error) {
 				/* Cleanup temp file on failure */
@@ -945,8 +946,23 @@ namespace Yszint {
 
 				if (error is IOError)
 					throw (IOError) error;
+
 				throw (Error) error;
 			}
+
+			/* Bug #1 (stealth) fix: dlopen has succeeded and mmap'd the .so by
+			 * the time launch_loader() returns. The on-disk file is no longer
+			 * needed. The target's libc-side unlink() in loader.c fails with
+			 * EACCES because /data/local/tmp is drwxrwx--x shell:shell and the
+			 * target (untrusted_app) has --x but not write. We unlink from the
+			 * HOST side here, which has shell uid and CAN write to /data/local/tmp.
+			 * Forensic/stealth invariant: the file must not persist on disk. */
+			if (temp_file_path.length > 0) {
+				string host_unlink_path = "/proc/%u/root%s".printf (pid, temp_file_path);
+				try { FileUtils.unlink (host_unlink_path); } catch (GLib.Error e) {}
+			}
+
+			return agent;
 		}
 
 		public async RemoteAgent rejuvenate (RemoteAgent old_agent, Cancellable? cancellable) throws Error, IOError {
