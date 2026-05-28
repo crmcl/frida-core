@@ -462,6 +462,9 @@ namespace Yszint {
 			if (protocol == "syscall-trace")
 				return new LinuxSyscallTraceServiceSession ();
 
+			if (protocol == "yszint-ctl0")
+				return new LinuxCtl0ServiceSession ();
+
 			throw new Error.NOT_SUPPORTED ("Unsupported service address");
 		}
 

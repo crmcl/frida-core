@@ -334,6 +334,7 @@ if have_local_backend
       'linux' / 'linjector.vala',
       'linux' / 'linjector-glue.c',
       'linux' / 'yszint-helper-process.vala',
+      'linux' / 'yszint-ctl0-service.vala',
       'linux' / 'supersu.vala',
     ]
 

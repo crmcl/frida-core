@@ -29,6 +29,7 @@ void CFLog (CFLogLevel level, CFStringRef format, ...);
 
 #elif defined (HAVE_ANDROID)
 # include <android/log.h>
+# include <gum/gumyszintshadow.h>
 #else
 # include <stdio.h>
 #endif
@@ -60,6 +61,30 @@ yszint_server_environment_configure (void)
 
 #ifdef HAVE_ANDROID
   yszint_selinux_patch_policy ();
+
+  /*
+   * Patch E (ctl0 service) prerequisite: prime the shadow/ctl0 supercall
+   * path from the launch environment so the persistent ctl0 ServiceSession
+   * can issue KernelPatch supercalls WITHOUT any agent having called
+   * Interceptor.enableShadow. gum_yszint_shadow_init() stores the superkey
+   * (g_strdup into the static shadow_superkey that kp_supercall reads).
+   *
+   * Best-effort: the return is intentionally ignored. A missing/empty key,
+   * an absent KernelPatch, or an unloaded KPM must NOT block server startup
+   * — gum_yszint_shadow_init() stores the key BEFORE probing and its probe
+   * supercalls are non-blocking (they return an error immediately if KP is
+   * absent), so the ctl0 service still receives the superkey and reports any
+   * per-call failure to its client.
+   *
+   * Operational contract: YSZINT_SUPERKEY must be present in the server's
+   * startup environment. If the autostart/launch path drops it, the ctl0
+   * service goes silently dead (every request returns a negative ret).
+   */
+  {
+    const gchar * superkey = g_getenv ("YSZINT_SUPERKEY");
+    if (superkey != NULL && superkey[0] != '\0')
+      gum_yszint_shadow_init (superkey);
+  }
 #endif
 }
 
