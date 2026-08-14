@@ -33,7 +33,7 @@ TOPLEVEL_NAMES = [
 ]
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate refined Frida API definitions")
+    parser = argparse.ArgumentParser(description="Generate refined Yszint API definitions")
     parser.add_argument('--output', dest='output_type', choices=['bundle', 'header', 'gir', 'vapi', 'vapi-stamp', 'symbol-maps'], default='bundle')
     parser.add_argument('output_dir', metavar='/output/dir')
     parser.add_argument('extra_args', nargs='*')
@@ -230,7 +230,7 @@ def emit_gir(api: ApiSpec, core_gir: str, base_gir: str, output_dir: Path, docs:
         for elem in core_elements + base_elements:
             if tag_name == "class":
                 for child in list(elem):
-                    if (child.tag == CORE_TAG_IMPLEMENTS and child.get("name") in {"Frida.HostSessionHub", "Frida.AgentMessageSink",
+                    if (child.tag == CORE_TAG_IMPLEMENTS and child.get("name") in {"Yszint.HostSessionHub", "Yszint.AgentMessageSink",
                                                                                    "YszintBase.AgentMessageSink"}) \
                             or child.tag == CORE_TAG_FIELD \
                             or child.get("name").startswith("_"):
@@ -253,7 +253,7 @@ def emit_gir(api: ApiSpec, core_gir: str, base_gir: str, output_dir: Path, docs:
         type_name = elem.get("name")
         if type_name is None:
             continue
-        for prefix in ("Frida.", "YszintBase."):
+        for prefix in ("Yszint.", "YszintBase."):
             if type_name.startswith(prefix):
                 referenced_names.add(type_name[len(prefix):])
                 break
@@ -270,8 +270,8 @@ def emit_gir(api: ApiSpec, core_gir: str, base_gir: str, output_dir: Path, docs:
     result = ET.tostring(merged_root,
                          encoding="unicode",
                          xml_declaration=True)
-    result = result.replace("YszintBase.", "Frida.")
-    with OutputFile(output_dir / f"Frida-{api.version}.gir") as output_gir:
+    result = result.replace("YszintBase.", "Yszint.")
+    with OutputFile(output_dir / f"Yszint-{api.version}.gir") as output_gir:
         output_gir.write(result)
 
 def filter_elements(elements: List[ET.Element], spec_set: Set[str]):
@@ -496,24 +496,24 @@ def inject_documentation(merged_namespace: ET.Element, docs: DocIndex):
 
     def resolve_links(text: str) -> str:
         def repl(match):
-            target = re.sub(r"^Frida\.", "", match.group(1).strip())
+            target = re.sub(r"^Yszint\.", "", match.group(1).strip())
             parts = target.split(".")
             if len(parts) == 1:
                 kind = type_kinds.get(parts[0])
                 if kind is not None:
-                    return f"[{kind}@Frida.{parts[0]}]"
+                    return f"[{kind}@Yszint.{parts[0]}]"
             elif len(parts) == 2:
                 info = member_kinds.get((parts[0], parts[1]))
                 if info is not None:
                     kind, gir_name = info
                     if kind == "method":
-                        return f"[method@Frida.{parts[0]}.{gir_name}]"
+                        return f"[method@Yszint.{parts[0]}.{gir_name}]"
                     if kind == "ctor":
-                        return f"[ctor@Frida.{parts[0]}.{gir_name}]"
+                        return f"[ctor@Yszint.{parts[0]}.{gir_name}]"
                     if kind == "property":
-                        return f"[property@Frida.{parts[0]}:{gir_name}]"
+                        return f"[property@Yszint.{parts[0]}:{gir_name}]"
                     if kind == "signal":
-                        return f"[signal@Frida.{parts[0]}::{gir_name}]"
+                        return f"[signal@Yszint.{parts[0]}::{gir_name}]"
             return "`" + target + "`"
         return re.sub(r"\{@link\s+([^}]+)\}", repl, text)
 
@@ -580,7 +580,7 @@ def inject_documentation(merged_namespace: ET.Element, docs: DocIndex):
                         and child_name == "new":
                     # Vala's implicit default constructor; give it a sensible
                     # description rather than leaving it bare.
-                    set_doc(child, f"Creates a new [class@Frida.{type_name}].")
+                    set_doc(child, f"Creates a new [class@Yszint.{type_name}].")
             elif child.tag == property_tag:
                 vala_name = child_name.replace("-", "_")
                 comment = docs.members.get((type_name, vala_name))
@@ -601,7 +601,7 @@ def inject_documentation(merged_namespace: ET.Element, docs: DocIndex):
 
 def emit_vapi(api, output_dir):
     with OutputFile(output_dir / f"yszint-core-{api.version}.vapi") as output_vapi_file:
-        output_vapi_file.write("[CCode (cheader_filename = \"yszint-core.h\", cprefix = \"Frida\", lower_case_cprefix = \"yszint_\")]")
+        output_vapi_file.write("[CCode (cheader_filename = \"yszint-core.h\", cprefix = \"Yszint\", lower_case_cprefix = \"yszint_\")]")
         output_vapi_file.write("\nnamespace Yszint {")
         output_vapi_file.write("\n\tpublic static void init ();")
         output_vapi_file.write("\n\tpublic static void shutdown ();")
@@ -828,7 +828,7 @@ def parse_api(yszint_version, yszint_version_components, api_version, toplevel_c
         elif current_enum is not None:
             current_enum.vapi_members.append(stripped_line)
         elif current_object_type is not None and stripped_line.startswith("public"):
-            if stripped_line.startswith("public " + current_object_type.name + " (") or stripped_line.startswith("public static Frida." + current_object_type.name + " @new ("):
+            if stripped_line.startswith("public " + current_object_type.name + " (") or stripped_line.startswith("public static Yszint." + current_object_type.name + " @new ("):
                 if len(current_object_type.c_constructors) > 0:
                     current_object_type.vapi_constructor = stripped_line
             elif stripped_line.startswith("public signal"):
@@ -902,7 +902,7 @@ class ApiEnum:
         self.name = name
         self.name_lc = camel_identifier_to_lc(self.name)
         self.name_uc = camel_identifier_to_uc(self.name)
-        self.c_name = 'Frida' + name
+        self.c_name = 'Yszint' + name
         self.c_name_lc = camel_identifier_to_lc(self.c_name)
         self.c_definition = None
         self.vapi_declaration = None
@@ -916,7 +916,7 @@ class ApiObjectType:
         self.kind = kind
         self.property_names = []
         self.method_names = []
-        self.c_name = 'Frida' + name
+        self.c_name = 'Yszint' + name
         self.c_name_lc = camel_identifier_to_lc(self.c_name)
         self.c_get_type = None
         self.c_constructors = []
