@@ -1,8 +1,8 @@
-namespace Frida {
+namespace Yszint {
 	namespace System {
-		public extern static Frida.HostApplicationInfo get_frontmost_application (FrontmostQueryOptions options) throws Error;
-		public extern static Frida.HostApplicationInfo[] enumerate_applications (ApplicationQueryOptions options);
-		public extern static Frida.HostProcessInfo[] enumerate_processes (ProcessQueryOptions options);
+		public extern static Yszint.HostApplicationInfo get_frontmost_application (FrontmostQueryOptions options) throws Error;
+		public extern static Yszint.HostApplicationInfo[] enumerate_applications (ApplicationQueryOptions options);
+		public extern static Yszint.HostProcessInfo[] enumerate_processes (ProcessQueryOptions options);
 		public extern static void kill (uint pid);
 	}
 

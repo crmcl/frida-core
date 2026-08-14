@@ -1,4 +1,4 @@
-namespace Frida.GDBTest {
+namespace Yszint.GDBTest {
 	public static void add_tests () {
 		GLib.Test.add_func ("/GDB/register-access-uses-thread-suffix", () => {
 			var h = new Harness ((h) => register_access_uses_thread_suffix.begin (h as Harness));
@@ -192,8 +192,8 @@ namespace Frida.GDBTest {
 		}
 	}
 
-	private class Harness : Frida.Test.AsyncHarness {
-		public Harness (owned Frida.Test.AsyncHarness.TestSequenceFunc func) {
+	private class Harness : Yszint.Test.AsyncHarness {
+		public Harness (owned Yszint.Test.AsyncHarness.TestSequenceFunc func) {
 			base ((owned) func);
 		}
 	}

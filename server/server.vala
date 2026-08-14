@@ -1,7 +1,7 @@
-namespace Frida.Server {
+namespace Yszint.Server {
 	private static Application application;
 
-	private const string DEFAULT_DIRECTORY = "re.frida.server";
+	private const string DEFAULT_DIRECTORY = "re.yszint.server";
 	private static bool output_version = false;
 	private static string? device_id = null;
 	private static string? listen_address = null;
@@ -103,7 +103,7 @@ namespace Frida.Server {
 			}
 			return true;
 		});
-		int prefix_pos = program_path.last_index_of (Config.FRIDA_PREFIX + "/");
+		int prefix_pos = program_path.last_index_of (Config.YSZINT_PREFIX + "/");
 		if (prefix_pos != -1 && prefix_pos != 0)
 			TemporaryDirectory.use_sysroot (program_path[:prefix_pos]);
 #endif
@@ -178,7 +178,7 @@ namespace Frida.Server {
 		Environment.configure ();
 
 #if DARWIN
-		var worker = new Thread<int> ("frida-server-main-loop", () => {
+		var worker = new Thread<int> ("yszint-server-main-loop", () => {
 			var exit_code = run_application (device_id, endpoint_params, options, on_ready);
 
 			_stop_run_loop ();

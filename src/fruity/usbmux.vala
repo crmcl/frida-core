@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaFruity", gir_version = "1.0")]
-namespace Frida.Fruity {
+[CCode (gir_namespace = "YszintFruity", gir_version = "1.0")]
+namespace Yszint.Fruity {
 	public sealed class UsbmuxClient : Object, AsyncInitable {
 		public signal void device_attached (UsbmuxDevice device);
 		public signal void device_detached (UsbmuxDevice device);

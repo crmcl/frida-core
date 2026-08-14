@@ -1042,7 +1042,7 @@ def render_vala(
     out: List[str] = []
 
     out.append("// AUTO-GENERATED FILE. DO NOT EDIT.\n\n")
-    out.append("namespace Frida {\n")
+    out.append("namespace Yszint {\n")
 
     out.append("\tpublic enum LinuxSyscall {\n")
     for number, name in sorted(native_numbers.items(), key=lambda kv: kv[0]):
@@ -1176,7 +1176,7 @@ def _emit_c_signature_table(
     prefer: str,
 ) -> None:
     out += [
-        f"static const FridaLinuxSyscallSignature {c_var}[] =\n",
+        f"static const YszintLinuxSyscallSignature {c_var}[] =\n",
         "{\n",
     ]
 
@@ -1233,7 +1233,7 @@ def _emit_c_signature_table_getter(
     c_var: Optional[str],
 ) -> None:
     out += [
-        "FridaLinuxSyscallSignature *\n",
+        "YszintLinuxSyscallSignature *\n",
         f"{c_func} (int * len)\n",
         "{\n",
     ]
@@ -1241,7 +1241,7 @@ def _emit_c_signature_table_getter(
         out += [
             "  if (len != NULL)\n",
             f"    *len = G_N_ELEMENTS ({c_var});\n",
-            f"  return (FridaLinuxSyscallSignature *) {c_var};\n",
+            f"  return (YszintLinuxSyscallSignature *) {c_var};\n",
         ]
     else:
         out += [

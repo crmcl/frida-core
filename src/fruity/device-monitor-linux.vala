@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaFruity", gir_version = "1.0")]
-namespace Frida.Fruity {
+[CCode (gir_namespace = "YszintFruity", gir_version = "1.0")]
+namespace Yszint.Fruity {
 	public sealed class LinuxFruitFinder : Object, FruitFinder {
 		public string? udid_from_iface (string ifname) throws Error {
 			var net = "/sys/class/net";

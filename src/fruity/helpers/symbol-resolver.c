@@ -4,16 +4,16 @@
 #include <mach-o/dyld_images.h>
 #include <stdbool.h>
 
-typedef struct _FridaLibdyldApi FridaLibdyldApi;
-typedef struct _FridaMachO FridaMachO;
+typedef struct _YszintLibdyldApi YszintLibdyldApi;
+typedef struct _YszintMachO YszintMachO;
 
-struct _FridaLibdyldApi
+struct _YszintLibdyldApi
 {
   void * (* dlopen) (const char * path, int mode);
   void * (* dlsym) (void * handle, const char * symbol);
 };
 
-struct _FridaMachO
+struct _YszintMachO
 {
   const void * base;
   uintptr_t slide;
@@ -21,23 +21,23 @@ struct _FridaMachO
   const void * exports;
 };
 
-static void frida_get_libdyld_api (const struct dyld_all_image_infos * all_image_info, FridaLibdyldApi * api);
-static void frida_parse_macho (const void * macho, FridaMachO * result);
-static const void * frida_find_libdyld (const struct dyld_all_image_infos * all_image_info);
-static uint64_t frida_exports_trie_find (const uint8_t * exports, const char * name);
-uint64_t frida_read_uleb128 (const uint8_t ** data);
+static void yszint_get_libdyld_api (const struct dyld_all_image_infos * all_image_info, YszintLibdyldApi * api);
+static void yszint_parse_macho (const void * macho, YszintMachO * result);
+static const void * yszint_find_libdyld (const struct dyld_all_image_infos * all_image_info);
+static uint64_t yszint_exports_trie_find (const uint8_t * exports, const char * name);
+uint64_t yszint_read_uleb128 (const uint8_t ** data);
 
-static bool frida_str_equals (const char * str, const char * other);
+static bool yszint_str_equals (const char * str, const char * other);
 
 void
-frida_resolve_symbols (const char ** input_vector, void ** output_vector, const struct dyld_all_image_infos * all_image_info)
+yszint_resolve_symbols (const char ** input_vector, void ** output_vector, const struct dyld_all_image_infos * all_image_info)
 {
-  FridaLibdyldApi api;
+  YszintLibdyldApi api;
   const char ** input;
   void ** output;
   const char * module_name;
 
-  frida_get_libdyld_api (all_image_info, &api);
+  yszint_get_libdyld_api (all_image_info, &api);
 
   input = input_vector;
   output = output_vector;
@@ -61,18 +61,18 @@ frida_resolve_symbols (const char ** input_vector, void ** output_vector, const 
 }
 
 static void
-frida_get_libdyld_api (const struct dyld_all_image_infos * all_image_info, FridaLibdyldApi * api)
+yszint_get_libdyld_api (const struct dyld_all_image_infos * all_image_info, YszintLibdyldApi * api)
 {
-  FridaMachO libdyld;
+  YszintMachO libdyld;
 
-  frida_parse_macho (frida_find_libdyld (all_image_info), &libdyld);
+  yszint_parse_macho (yszint_find_libdyld (all_image_info), &libdyld);
 
-  api->dlopen = libdyld.base + frida_exports_trie_find (libdyld.exports, "_dlopen");
-  api->dlsym = libdyld.base + frida_exports_trie_find (libdyld.exports, "_dlsym");
+  api->dlopen = libdyld.base + yszint_exports_trie_find (libdyld.exports, "_dlopen");
+  api->dlsym = libdyld.base + yszint_exports_trie_find (libdyld.exports, "_dlsym");
 }
 
 static const void *
-frida_find_libdyld (const struct dyld_all_image_infos * all_image_info)
+yszint_find_libdyld (const struct dyld_all_image_infos * all_image_info)
 {
   uint32_t i;
 
@@ -80,7 +80,7 @@ frida_find_libdyld (const struct dyld_all_image_infos * all_image_info)
   {
     const struct dyld_image_info * image = &all_image_info->infoArray[i];
 
-    if (frida_str_equals (image->imageFilePath, "/usr/lib/system/libdyld.dylib"))
+    if (yszint_str_equals (image->imageFilePath, "/usr/lib/system/libdyld.dylib"))
     {
       return image->imageLoadAddress;
     }
@@ -90,7 +90,7 @@ frida_find_libdyld (const struct dyld_all_image_infos * all_image_info)
 }
 
 static void
-frida_parse_macho (const void * macho, FridaMachO * result)
+yszint_parse_macho (const void * macho, YszintMachO * result)
 {
   const struct mach_header_64 * header;
   const struct load_command * lc;
@@ -116,9 +116,9 @@ frida_parse_macho (const void * macho, FridaMachO * result)
       {
         const struct segment_command_64 * sc = (const struct segment_command_64 *) lc;
 
-        if (frida_str_equals (sc->segname, "__TEXT"))
+        if (yszint_str_equals (sc->segname, "__TEXT"))
           preferred_base = (const void *) sc->vmaddr;
-        else if (frida_str_equals (sc->segname, "__LINKEDIT"))
+        else if (yszint_str_equals (sc->segname, "__LINKEDIT"))
           linkedit = (const void *) sc->vmaddr - sc->fileoff;
 
         break;
@@ -155,7 +155,7 @@ frida_parse_macho (const void * macho, FridaMachO * result)
 }
 
 static uint64_t
-frida_exports_trie_find (const uint8_t * exports, const char * name)
+yszint_exports_trie_find (const uint8_t * exports, const char * name)
 {
   const char * s;
   const uint8_t * p;
@@ -169,15 +169,15 @@ frida_exports_trie_find (const uint8_t * exports, const char * name)
     uint8_t child_count, i;
     uint64_t node_offset;
 
-    terminal_size = frida_read_uleb128 (&p);
+    terminal_size = yszint_read_uleb128 (&p);
 
     if (*s == '\0' && terminal_size != 0)
     {
       /* Skip flags. */
-      frida_read_uleb128 (&p);
+      yszint_read_uleb128 (&p);
 
       /* Assume it's a plain export. */
-      return frida_read_uleb128 (&p);
+      return yszint_read_uleb128 (&p);
     }
 
     children = p + terminal_size;
@@ -205,13 +205,13 @@ frida_exports_trie_find (const uint8_t * exports, const char * name)
 
       if (matching_edge)
       {
-        node_offset = frida_read_uleb128 (&p);
+        node_offset = yszint_read_uleb128 (&p);
         s = symbol_cur;
         break;
       }
       else
       {
-        frida_read_uleb128 (&p);
+        yszint_read_uleb128 (&p);
       }
     }
 
@@ -225,7 +225,7 @@ frida_exports_trie_find (const uint8_t * exports, const char * name)
 }
 
 uint64_t
-frida_read_uleb128 (const uint8_t ** data)
+yszint_read_uleb128 (const uint8_t ** data)
 {
   const uint8_t * p = *data;
   uint64_t result = 0;
@@ -247,7 +247,7 @@ frida_read_uleb128 (const uint8_t ** data)
 }
 
 static bool
-frida_str_equals (const char * str, const char * other)
+yszint_str_equals (const char * str, const char * other)
 {
   char a, b;
 
@@ -299,7 +299,7 @@ main (void)
 
   dyld_info = (const struct dyld_all_image_infos *) info.all_image_info_addr;
 
-  frida_resolve_symbols (input_vector, output_vector, dyld_info);
+  yszint_resolve_symbols (input_vector, output_vector, dyld_info);
 
   printf ("open=%p, correct=%p\n", output_vector[0], dlsym (RTLD_DEFAULT, "open"));
   printf ("close=%p, correct=%p\n", output_vector[1], dlsym (RTLD_DEFAULT, "close"));

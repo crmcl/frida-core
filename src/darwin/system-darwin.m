@@ -1,4 +1,4 @@
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #include "icon-helpers.h"
 

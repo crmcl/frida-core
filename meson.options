@@ -68,25 +68,25 @@ option('compat',
 option('helper_modern',
   type: 'string',
   value: 'auto',
-  description: 'Prebuilt frida-helper to embed for supporting modern targets'
+  description: 'Prebuilt yszint-helper to embed for supporting modern targets'
 )
 
 option('helper_legacy',
   type: 'string',
   value: 'auto',
-  description: 'Prebuilt frida-helper to embed for supporting legacy targets'
+  description: 'Prebuilt yszint-helper to embed for supporting legacy targets'
 )
 
 option('helper_emulated_modern',
   type: 'string',
   value: 'auto',
-  description: 'Prebuilt frida-helper to embed for supporting modern emulated targets'
+  description: 'Prebuilt yszint-helper to embed for supporting modern emulated targets'
 )
 
 option('helper_emulated_legacy',
   type: 'string',
   value: 'auto',
-  description: 'Prebuilt frida-helper to embed for supporting legacy emulated targets'
+  description: 'Prebuilt yszint-helper to embed for supporting legacy emulated targets'
 )
 
 option('agent_modern',
@@ -116,13 +116,13 @@ option('agent_emulated_legacy',
 option('gadget',
   type: 'feature',
   value: 'auto',
-  description: 'Build frida-gadget',
+  description: 'Build yszint-gadget',
 )
 
 option('server',
   type: 'feature',
   value: 'auto',
-  description: 'Build frida-server',
+  description: 'Build yszint-server',
 )
 
 option('portal',

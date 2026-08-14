@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaFruity", gir_version = "1.0")]
-namespace Frida.Fruity.Kcdata {
+[CCode (gir_namespace = "YszintFruity", gir_version = "1.0")]
+namespace Yszint.Fruity.Kcdata {
 	public struct ItemHeader {
 		public ItemType type;
 		public uint32 size;

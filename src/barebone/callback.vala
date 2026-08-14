@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaBarebone", gir_version = "1.0")]
-namespace Frida.Barebone {
+[CCode (gir_namespace = "YszintBarebone", gir_version = "1.0")]
+namespace Yszint.Barebone {
 	public sealed class Callback : Object {
 		private uint64 code;
 		private CallbackHandler handler;

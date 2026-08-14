@@ -1,4 +1,4 @@
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #include "icon-helpers.h"
 
@@ -9,62 +9,62 @@
 
 #define DRIVE_STRINGS_MAX_LENGTH     (512)
 
-typedef struct _FridaEnumerateProcessesOperation FridaEnumerateProcessesOperation;
+typedef struct _YszintEnumerateProcessesOperation YszintEnumerateProcessesOperation;
 
-struct _FridaEnumerateProcessesOperation
+struct _YszintEnumerateProcessesOperation
 {
-  FridaScope scope;
+  YszintScope scope;
   GHashTable * ppid_by_pid;
   guint frontmost_pid;
 
   GArray * result;
 };
 
-static void frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op);
-static gboolean frida_add_process_metadata (GHashTable * parameters, guint pid, HANDLE process, FridaEnumerateProcessesOperation * op);
+static void yszint_collect_process_info (guint pid, YszintEnumerateProcessesOperation * op);
+static gboolean yszint_add_process_metadata (GHashTable * parameters, guint pid, HANDLE process, YszintEnumerateProcessesOperation * op);
 
-static gboolean frida_get_process_filename (HANDLE process, WCHAR * name, DWORD name_capacity);
-static GVariant * frida_query_process_argv (guint pid);
-static GVariant * frida_get_process_user (HANDLE process);
-static GVariant * frida_get_process_start_time (HANDLE process);
+static gboolean yszint_get_process_filename (HANDLE process, WCHAR * name, DWORD name_capacity);
+static GVariant * yszint_query_process_argv (guint pid);
+static GVariant * yszint_get_process_user (HANDLE process);
+static GVariant * yszint_get_process_start_time (HANDLE process);
 
-static GHashTable * frida_build_ppid_table (void);
-static guint frida_get_frontmost_pid (void);
+static GHashTable * yszint_build_ppid_table (void);
+static guint yszint_get_frontmost_pid (void);
 
-static GDateTime * frida_parse_filetime (const FILETIME * ft);
-static gint64 frida_filetime_to_unix (const FILETIME * ft);
+static GDateTime * yszint_parse_filetime (const FILETIME * ft);
+static gint64 yszint_filetime_to_unix (const FILETIME * ft);
 
 void
-frida_system_get_frontmost_application (FridaFrontmostQueryOptions * options, FridaHostApplicationInfo * result, GError ** error)
+yszint_system_get_frontmost_application (YszintFrontmostQueryOptions * options, YszintHostApplicationInfo * result, GError ** error)
 {
   g_set_error (error,
-      FRIDA_ERROR,
-      FRIDA_ERROR_NOT_SUPPORTED,
+      YSZINT_ERROR,
+      YSZINT_ERROR_NOT_SUPPORTED,
       "Not implemented");
 }
 
-FridaHostApplicationInfo *
-frida_system_enumerate_applications (FridaApplicationQueryOptions * options, int * result_length)
+YszintHostApplicationInfo *
+yszint_system_enumerate_applications (YszintApplicationQueryOptions * options, int * result_length)
 {
   *result_length = 0;
 
   return NULL;
 }
 
-FridaHostProcessInfo *
-frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * result_length)
+YszintHostProcessInfo *
+yszint_system_enumerate_processes (YszintProcessQueryOptions * options, int * result_length)
 {
-  FridaEnumerateProcessesOperation op;
+  YszintEnumerateProcessesOperation op;
 
-  op.scope = frida_process_query_options_get_scope (options);
+  op.scope = yszint_process_query_options_get_scope (options);
   op.ppid_by_pid = NULL;
-  op.frontmost_pid = (op.scope != FRIDA_SCOPE_MINIMAL) ? frida_get_frontmost_pid () : 0;
+  op.frontmost_pid = (op.scope != YSZINT_SCOPE_MINIMAL) ? yszint_get_frontmost_pid () : 0;
 
-  op.result = g_array_new (FALSE, FALSE, sizeof (FridaHostProcessInfo));
+  op.result = g_array_new (FALSE, FALSE, sizeof (YszintHostProcessInfo));
 
-  if (frida_process_query_options_has_selected_pids (options))
+  if (yszint_process_query_options_has_selected_pids (options))
   {
-    frida_process_query_options_enumerate_selected_pids (options, (GFunc) frida_collect_process_info, &op);
+    yszint_process_query_options_enumerate_selected_pids (options, (GFunc) yszint_collect_process_info, &op);
   }
   else
   {
@@ -83,7 +83,7 @@ frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * resu
     while (bytes_returned == size);
 
     for (i = 0; i != bytes_returned / sizeof (DWORD); i++)
-      frida_collect_process_info (pids[i], &op);
+      yszint_collect_process_info (pids[i], &op);
 
     g_free (pids);
   }
@@ -92,13 +92,13 @@ frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * resu
 
   *result_length = op.result->len;
 
-  return (FridaHostProcessInfo *) g_array_free (op.result, FALSE);
+  return (YszintHostProcessInfo *) g_array_free (op.result, FALSE);
 }
 
 static void
-frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op)
+yszint_collect_process_info (guint pid, YszintEnumerateProcessesOperation * op)
 {
-  FridaHostProcessInfo info = { 0, };
+  YszintHostProcessInfo info = { 0, };
   gboolean still_alive = TRUE;
   HANDLE handle;
   WCHAR program_path_utf16[MAX_PATH];
@@ -108,7 +108,7 @@ frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op)
   if (handle == NULL)
     return;
 
-  if (!frida_get_process_filename (handle, program_path_utf16, G_N_ELEMENTS (program_path_utf16)))
+  if (!yszint_get_process_filename (handle, program_path_utf16, G_N_ELEMENTS (program_path_utf16)))
     goto beach;
 
   program_path = g_utf16_to_utf8 (program_path_utf16, -1, NULL, NULL, NULL);
@@ -116,40 +116,40 @@ frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op)
   info.pid = pid;
   info.name = g_path_get_basename (program_path);
 
-  info.parameters = frida_make_parameters_dict ();
+  info.parameters = yszint_make_parameters_dict ();
 
-  if (op->scope != FRIDA_SCOPE_MINIMAL)
+  if (op->scope != YSZINT_SCOPE_MINIMAL)
   {
     GVariant * argv;
 
     g_hash_table_insert (info.parameters, g_strdup ("path"),
         g_variant_ref_sink (g_variant_new_take_string (g_steal_pointer (&program_path))));
 
-    still_alive = frida_add_process_metadata (info.parameters, pid, handle, op);
+    still_alive = yszint_add_process_metadata (info.parameters, pid, handle, op);
 
     if (pid == op->frontmost_pid)
       g_hash_table_insert (info.parameters, g_strdup ("frontmost"), g_variant_ref_sink (g_variant_new_boolean (TRUE)));
 
-    argv = frida_query_process_argv (pid);
+    argv = yszint_query_process_argv (pid);
     if (argv != NULL)
       g_hash_table_insert (info.parameters, g_strdup ("argv"), g_variant_ref_sink (argv));
   }
 
-  if (op->scope == FRIDA_SCOPE_FULL)
+  if (op->scope == YSZINT_SCOPE_FULL)
   {
     GVariantBuilder builder;
     GVariant * small_icon, * large_icon;
 
     g_variant_builder_init (&builder, G_VARIANT_TYPE ("aa{sv}"));
 
-    small_icon = _frida_icon_from_process_or_file (pid, program_path_utf16, FRIDA_ICON_SMALL);
+    small_icon = _yszint_icon_from_process_or_file (pid, program_path_utf16, YSZINT_ICON_SMALL);
     if (small_icon != NULL)
     {
       g_variant_builder_add_value (&builder, small_icon);
       g_variant_unref (small_icon);
     }
 
-    large_icon = _frida_icon_from_process_or_file (pid, program_path_utf16, FRIDA_ICON_LARGE);
+    large_icon = _yszint_icon_from_process_or_file (pid, program_path_utf16, YSZINT_ICON_LARGE);
     if (large_icon != NULL)
     {
       g_variant_builder_add_value (&builder, large_icon);
@@ -164,7 +164,7 @@ frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op)
   if (still_alive)
     g_array_append_val (op->result, info);
   else
-    frida_host_process_info_destroy (&info);
+    yszint_host_process_info_destroy (&info);
 
 beach:
   g_free (program_path);
@@ -172,7 +172,7 @@ beach:
 }
 
 void
-frida_system_kill (guint pid)
+yszint_system_kill (guint pid)
 {
   HANDLE process;
 
@@ -185,31 +185,31 @@ frida_system_kill (guint pid)
 }
 
 gchar *
-frida_temporary_directory_get_system_tmp (void)
+yszint_temporary_directory_get_system_tmp (void)
 {
   return g_strdup (g_get_tmp_dir ());
 }
 
 static gboolean
-frida_add_process_metadata (GHashTable * parameters, guint pid, HANDLE process, FridaEnumerateProcessesOperation * op)
+yszint_add_process_metadata (GHashTable * parameters, guint pid, HANDLE process, YszintEnumerateProcessesOperation * op)
 {
   GVariant * user;
   guint ppid;
   GVariant * started;
 
-  user = frida_get_process_user (process);
+  user = yszint_get_process_user (process);
   if (user == NULL)
     return FALSE;
   g_hash_table_insert (parameters, g_strdup ("user"), g_variant_ref_sink (user));
 
   if (op->ppid_by_pid == NULL)
-    op->ppid_by_pid = frida_build_ppid_table ();
+    op->ppid_by_pid = yszint_build_ppid_table ();
   ppid = GPOINTER_TO_UINT (g_hash_table_lookup (op->ppid_by_pid, GUINT_TO_POINTER (pid)));
   if (ppid == 0)
     return FALSE;
   g_hash_table_insert (parameters, g_strdup ("ppid"), g_variant_ref_sink (g_variant_new_int64 (ppid)));
 
-  started = frida_get_process_start_time (process);
+  started = yszint_get_process_start_time (process);
   if (started == NULL)
     return FALSE;
   g_hash_table_insert (parameters, g_strdup ("started"), g_variant_ref_sink (started));
@@ -218,7 +218,7 @@ frida_add_process_metadata (GHashTable * parameters, guint pid, HANDLE process, 
 }
 
 static gboolean
-frida_get_process_filename (HANDLE process, WCHAR * name, DWORD name_capacity)
+yszint_get_process_filename (HANDLE process, WCHAR * name, DWORD name_capacity)
 {
   gsize name_length;
   WCHAR drive_strings[DRIVE_STRINGS_MAX_LENGTH];
@@ -264,7 +264,7 @@ frida_get_process_filename (HANDLE process, WCHAR * name, DWORD name_capacity)
 }
 
 static GVariant *
-frida_query_process_argv (guint pid)
+yszint_query_process_argv (guint pid)
 {
   GVariant * result = NULL;
   HANDLE process;
@@ -319,7 +319,7 @@ beach:
 }
 
 static GVariant *
-frida_get_process_user (HANDLE process)
+yszint_get_process_user (HANDLE process)
 {
   GVariant * result = NULL;
   HANDLE token;
@@ -378,7 +378,7 @@ beach:
 }
 
 static GVariant *
-frida_get_process_start_time (HANDLE process)
+yszint_get_process_start_time (HANDLE process)
 {
   GVariant * result;
   FILETIME creation_time, exit_time, kernel_time, user_time;
@@ -387,7 +387,7 @@ frida_get_process_start_time (HANDLE process)
   if (!GetProcessTimes (process, &creation_time, &exit_time, &kernel_time, &user_time))
     return NULL;
 
-  creation_dt = frida_parse_filetime (&creation_time);
+  creation_dt = yszint_parse_filetime (&creation_time);
   result = g_variant_new_take_string (g_date_time_format_iso8601 (creation_dt));
   g_date_time_unref (creation_dt);
 
@@ -395,7 +395,7 @@ frida_get_process_start_time (HANDLE process)
 }
 
 static GHashTable *
-frida_build_ppid_table (void)
+yszint_build_ppid_table (void)
 {
   GHashTable * result = NULL;
   HANDLE snapshot;
@@ -426,7 +426,7 @@ beach:
 }
 
 static guint
-frida_get_frontmost_pid (void)
+yszint_get_frontmost_pid (void)
 {
   DWORD pid;
   HWND window;
@@ -442,13 +442,13 @@ frida_get_frontmost_pid (void)
 }
 
 static GDateTime *
-frida_parse_filetime (const FILETIME * ft)
+yszint_parse_filetime (const FILETIME * ft)
 {
   GDateTime * result;
   gint64 unix_time, unix_sec, unix_usec;
   GDateTime * dt;
 
-  unix_time = frida_filetime_to_unix (ft);
+  unix_time = yszint_filetime_to_unix (ft);
 
   unix_sec = unix_time / G_USEC_PER_SEC;
   unix_usec = unix_time % G_USEC_PER_SEC;
@@ -461,7 +461,7 @@ frida_parse_filetime (const FILETIME * ft)
 }
 
 static gint64
-frida_filetime_to_unix (const FILETIME * ft)
+yszint_filetime_to_unix (const FILETIME * ft)
 {
   ULARGE_INTEGER u;
 

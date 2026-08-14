@@ -238,7 +238,7 @@ def setup(role: Role,
                 if "helper" in components:
                     outputs[group] += [
                         Output(identifier=f"helper_{kind}",
-                               name=f"frida-helper-{other_arch}",
+                               name=f"yszint-helper-{other_arch}",
                                file=HELPER_FILE_UNIX,
                                target=HELPER_TARGET),
                     ]
@@ -252,14 +252,14 @@ def setup(role: Role,
                 if "gadget" in components:
                     outputs[group] += [
                         Output(identifier=f"gadget_{kind}",
-                               name=f"frida-gadget-{other_arch}.dylib",
+                               name=f"yszint-gadget-{other_arch}.dylib",
                                file=GADGET_FILE_DARWIN,
                                target=GADGET_TARGET),
                     ]
                 if "server" in components and assets == "installed":
                     outputs[group] += [
                         Output(identifier=f"server_{kind}",
-                               name=f"frida-server-{other_arch}",
+                               name=f"yszint-server-{other_arch}",
                                file=SERVER_FILE_UNIX,
                                target=SERVER_TARGET),
                     ]
@@ -805,22 +805,22 @@ OVERRIDDEN_COMPAT_OPTIONS = {
     "agent_emulated_legacy",
 }
 
-HELPER_TARGET = "frida-helper"
-HELPER_FILE_WINDOWS = Path("src") / "frida-helper.exe"
-HELPER_FILE_UNIX = Path("src") / "frida-helper"
+HELPER_TARGET = "yszint-helper"
+HELPER_FILE_WINDOWS = Path("src") / "yszint-helper.exe"
+HELPER_FILE_UNIX = Path("src") / "yszint-helper"
 
 AGENT_TARGET = "frida-agent"
 AGENT_FILE_WINDOWS = Path("lib") / "agent" / "frida-agent.dll"
 AGENT_FILE_DARWIN = Path("lib") / "agent" / "frida-agent.dylib"
 AGENT_FILE_ELF = Path("lib") / "agent" / "frida-agent.so"
 
-GADGET_TARGET = "frida-gadget"
-GADGET_FILE_WINDOWS = Path("lib") / "gadget" / "frida-gadget.dll"
-GADGET_FILE_DARWIN = Path("lib") / "gadget" / "frida-gadget.dylib"
-GADGET_FILE_ELF = Path("lib") / "gadget" / "frida-gadget.so"
+GADGET_TARGET = "yszint-gadget"
+GADGET_FILE_WINDOWS = Path("lib") / "gadget" / "yszint-gadget.dll"
+GADGET_FILE_DARWIN = Path("lib") / "gadget" / "yszint-gadget.dylib"
+GADGET_FILE_ELF = Path("lib") / "gadget" / "yszint-gadget.so"
 
-SERVER_TARGET = "frida-server"
-SERVER_FILE_UNIX = Path("server") / "frida-server"
+SERVER_TARGET = "yszint-server"
+SERVER_FILE_UNIX = Path("server") / "yszint-server"
 
 MSVS_ENVVARS = {
     "PLATFORM",

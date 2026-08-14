@@ -5,108 +5,108 @@
 #include <stdint.h>
 #include <mach-o/loader.h>
 
-#define FRIDA_INT2_MASK  0x00000003U
-#define FRIDA_INT11_MASK 0x000007ffU
-#define FRIDA_INT16_MASK 0x0000ffffU
-#define FRIDA_INT32_MASK 0xffffffffU
+#define YSZINT_INT2_MASK  0x00000003U
+#define YSZINT_INT11_MASK 0x000007ffU
+#define YSZINT_INT16_MASK 0x0000ffffU
+#define YSZINT_INT32_MASK 0xffffffffU
 
-typedef uint8_t FridaUploadCommandType;
-typedef uint8_t FridaDarwinThreadedItemType;
+typedef uint8_t YszintUploadCommandType;
+typedef uint8_t YszintDarwinThreadedItemType;
 
-typedef void (* FridaConstructorFunc) (int argc, const char * argv[], const char * env[], const char * apple[], int * result);
+typedef void (* YszintConstructorFunc) (int argc, const char * argv[], const char * env[], const char * apple[], int * result);
 
-typedef struct _FridaChainedFixupsHeader FridaChainedFixupsHeader;
+typedef struct _YszintChainedFixupsHeader YszintChainedFixupsHeader;
 
-typedef struct _FridaChainedStartsInImage FridaChainedStartsInImage;
-typedef struct _FridaChainedStartsInSegment FridaChainedStartsInSegment;
-typedef uint16_t FridaChainedPtrFormat;
+typedef struct _YszintChainedStartsInImage YszintChainedStartsInImage;
+typedef struct _YszintChainedStartsInSegment YszintChainedStartsInSegment;
+typedef uint16_t YszintChainedPtrFormat;
 
-typedef struct _FridaChainedPtr64Rebase FridaChainedPtr64Rebase;
-typedef struct _FridaChainedPtr64Bind FridaChainedPtr64Bind;
-typedef struct _FridaChainedPtrArm64eRebase FridaChainedPtrArm64eRebase;
-typedef struct _FridaChainedPtrArm64eBind FridaChainedPtrArm64eBind;
-typedef struct _FridaChainedPtrArm64eBind24 FridaChainedPtrArm64eBind24;
-typedef struct _FridaChainedPtrArm64eAuthRebase FridaChainedPtrArm64eAuthRebase;
-typedef struct _FridaChainedPtrArm64eAuthBind FridaChainedPtrArm64eAuthBind;
-typedef struct _FridaChainedPtrArm64eAuthBind24 FridaChainedPtrArm64eAuthBind24;
+typedef struct _YszintChainedPtr64Rebase YszintChainedPtr64Rebase;
+typedef struct _YszintChainedPtr64Bind YszintChainedPtr64Bind;
+typedef struct _YszintChainedPtrArm64eRebase YszintChainedPtrArm64eRebase;
+typedef struct _YszintChainedPtrArm64eBind YszintChainedPtrArm64eBind;
+typedef struct _YszintChainedPtrArm64eBind24 YszintChainedPtrArm64eBind24;
+typedef struct _YszintChainedPtrArm64eAuthRebase YszintChainedPtrArm64eAuthRebase;
+typedef struct _YszintChainedPtrArm64eAuthBind YszintChainedPtrArm64eAuthBind;
+typedef struct _YszintChainedPtrArm64eAuthBind24 YszintChainedPtrArm64eAuthBind24;
 
-typedef uint32_t FridaChainedImportFormat;
-typedef uint32_t FridaChainedSymbolFormat;
+typedef uint32_t YszintChainedImportFormat;
+typedef uint32_t YszintChainedSymbolFormat;
 
-typedef struct _FridaChainedImport FridaChainedImport;
-typedef struct _FridaChainedImportAddend FridaChainedImportAddend;
-typedef struct _FridaChainedImportAddend64 FridaChainedImportAddend64;
+typedef struct _YszintChainedImport YszintChainedImport;
+typedef struct _YszintChainedImportAddend YszintChainedImportAddend;
+typedef struct _YszintChainedImportAddend64 YszintChainedImportAddend64;
 
-enum _FridaUploadCommandType
+enum _YszintUploadCommandType
 {
-  FRIDA_UPLOAD_COMMAND_WRITE = 1,
-  FRIDA_UPLOAD_COMMAND_APPLY_THREADED,
-  FRIDA_UPLOAD_COMMAND_PROCESS_FIXUPS,
-  FRIDA_UPLOAD_COMMAND_PROTECT,
-  FRIDA_UPLOAD_COMMAND_CONSTRUCT_FROM_POINTERS,
-  FRIDA_UPLOAD_COMMAND_CONSTRUCT_FROM_OFFSETS,
-  FRIDA_UPLOAD_COMMAND_CHECK,
+  YSZINT_UPLOAD_COMMAND_WRITE = 1,
+  YSZINT_UPLOAD_COMMAND_APPLY_THREADED,
+  YSZINT_UPLOAD_COMMAND_PROCESS_FIXUPS,
+  YSZINT_UPLOAD_COMMAND_PROTECT,
+  YSZINT_UPLOAD_COMMAND_CONSTRUCT_FROM_POINTERS,
+  YSZINT_UPLOAD_COMMAND_CONSTRUCT_FROM_OFFSETS,
+  YSZINT_UPLOAD_COMMAND_CHECK,
 };
 
-enum _FridaDarwinThreadedItemType
+enum _YszintDarwinThreadedItemType
 {
-  FRIDA_DARWIN_THREADED_REBASE,
-  FRIDA_DARWIN_THREADED_BIND
+  YSZINT_DARWIN_THREADED_REBASE,
+  YSZINT_DARWIN_THREADED_BIND
 };
 
-struct _FridaChainedFixupsHeader
+struct _YszintChainedFixupsHeader
 {
   uint32_t fixups_version;
   uint32_t starts_offset;
   uint32_t imports_offset;
   uint32_t symbols_offset;
   uint32_t imports_count;
-  FridaChainedImportFormat imports_format;
-  FridaChainedSymbolFormat symbols_format;
+  YszintChainedImportFormat imports_format;
+  YszintChainedSymbolFormat symbols_format;
 };
 
-struct _FridaChainedStartsInImage
+struct _YszintChainedStartsInImage
 {
   uint32_t seg_count;
   uint32_t seg_info_offset[1];
 };
 
-struct _FridaChainedStartsInSegment
+struct _YszintChainedStartsInSegment
 {
   uint32_t size;
   uint16_t page_size;
-  FridaChainedPtrFormat pointer_format;
+  YszintChainedPtrFormat pointer_format;
   uint64_t segment_offset;
   uint32_t max_valid_pointer;
   uint16_t page_count;
   uint16_t page_start[1];
 };
 
-enum _FridaChainedPtrStart
+enum _YszintChainedPtrStart
 {
-  FRIDA_CHAINED_PTR_START_NONE  = 0xffff,
-  FRIDA_CHAINED_PTR_START_MULTI = 0x8000,
-  FRIDA_CHAINED_PTR_START_LAST  = 0x8000,
+  YSZINT_CHAINED_PTR_START_NONE  = 0xffff,
+  YSZINT_CHAINED_PTR_START_MULTI = 0x8000,
+  YSZINT_CHAINED_PTR_START_LAST  = 0x8000,
 };
 
-enum _FridaChainedPtrFormat
+enum _YszintChainedPtrFormat
 {
-  FRIDA_CHAINED_PTR_ARM64E              =  1,
-  FRIDA_CHAINED_PTR_64                  =  2,
-  FRIDA_CHAINED_PTR_32                  =  3,
-  FRIDA_CHAINED_PTR_32_CACHE            =  4,
-  FRIDA_CHAINED_PTR_32_FIRMWARE         =  5,
-  FRIDA_CHAINED_PTR_64_OFFSET           =  6,
-  FRIDA_CHAINED_PTR_ARM64E_OFFSET       =  7,
-  FRIDA_CHAINED_PTR_ARM64E_KERNEL       =  7,
-  FRIDA_CHAINED_PTR_64_KERNEL_CACHE     =  8,
-  FRIDA_CHAINED_PTR_ARM64E_USERLAND     =  9,
-  FRIDA_CHAINED_PTR_ARM64E_FIRMWARE     = 10,
-  FRIDA_CHAINED_PTR_X86_64_KERNEL_CACHE = 11,
-  FRIDA_CHAINED_PTR_ARM64E_USERLAND24   = 12,
+  YSZINT_CHAINED_PTR_ARM64E              =  1,
+  YSZINT_CHAINED_PTR_64                  =  2,
+  YSZINT_CHAINED_PTR_32                  =  3,
+  YSZINT_CHAINED_PTR_32_CACHE            =  4,
+  YSZINT_CHAINED_PTR_32_FIRMWARE         =  5,
+  YSZINT_CHAINED_PTR_64_OFFSET           =  6,
+  YSZINT_CHAINED_PTR_ARM64E_OFFSET       =  7,
+  YSZINT_CHAINED_PTR_ARM64E_KERNEL       =  7,
+  YSZINT_CHAINED_PTR_64_KERNEL_CACHE     =  8,
+  YSZINT_CHAINED_PTR_ARM64E_USERLAND     =  9,
+  YSZINT_CHAINED_PTR_ARM64E_FIRMWARE     = 10,
+  YSZINT_CHAINED_PTR_X86_64_KERNEL_CACHE = 11,
+  YSZINT_CHAINED_PTR_ARM64E_USERLAND24   = 12,
 };
 
-struct _FridaChainedPtr64Rebase
+struct _YszintChainedPtr64Rebase
 {
   uint64_t target   : 36,
            high8    :  8,
@@ -115,7 +115,7 @@ struct _FridaChainedPtr64Rebase
            bind     :  1;
 };
 
-struct _FridaChainedPtr64Bind
+struct _YszintChainedPtr64Bind
 {
   uint64_t ordinal  : 24,
            addend   :  8,
@@ -124,7 +124,7 @@ struct _FridaChainedPtr64Bind
            bind     :  1;
 };
 
-struct _FridaChainedPtrArm64eRebase
+struct _YszintChainedPtrArm64eRebase
 {
   uint64_t target : 43,
            high8  :  8,
@@ -133,7 +133,7 @@ struct _FridaChainedPtrArm64eRebase
            auth   :  1;
 };
 
-struct _FridaChainedPtrArm64eBind
+struct _YszintChainedPtrArm64eBind
 {
   uint64_t ordinal : 16,
            zero    : 16,
@@ -143,7 +143,7 @@ struct _FridaChainedPtrArm64eBind
            auth    :  1;
 };
 
-struct _FridaChainedPtrArm64eBind24
+struct _YszintChainedPtrArm64eBind24
 {
   uint64_t ordinal : 24,
            zero    :  8,
@@ -153,7 +153,7 @@ struct _FridaChainedPtrArm64eBind24
            auth    :  1;
 };
 
-struct _FridaChainedPtrArm64eAuthRebase
+struct _YszintChainedPtrArm64eAuthRebase
 {
   uint64_t target    : 32,
            diversity : 16,
@@ -164,7 +164,7 @@ struct _FridaChainedPtrArm64eAuthRebase
            auth      :  1;
 };
 
-struct _FridaChainedPtrArm64eAuthBind
+struct _YszintChainedPtrArm64eAuthBind
 {
   uint64_t ordinal   : 16,
            zero      : 16,
@@ -176,7 +176,7 @@ struct _FridaChainedPtrArm64eAuthBind
            auth      :  1;
 };
 
-struct _FridaChainedPtrArm64eAuthBind24
+struct _YszintChainedPtrArm64eAuthBind24
 {
   uint64_t ordinal   : 24,
            zero      :  8,
@@ -188,27 +188,27 @@ struct _FridaChainedPtrArm64eAuthBind24
            auth      :  1;
 };
 
-enum _FridaChainedImportFormat
+enum _YszintChainedImportFormat
 {
-  FRIDA_CHAINED_IMPORT          = 1,
-  FRIDA_CHAINED_IMPORT_ADDEND   = 2,
-  FRIDA_CHAINED_IMPORT_ADDEND64 = 3,
+  YSZINT_CHAINED_IMPORT          = 1,
+  YSZINT_CHAINED_IMPORT_ADDEND   = 2,
+  YSZINT_CHAINED_IMPORT_ADDEND64 = 3,
 };
 
-enum _FridaChainedSymbolFormat
+enum _YszintChainedSymbolFormat
 {
-  FRIDA_CHAINED_SYMBOL_UNCOMPRESSED,
-  FRIDA_CHAINED_SYMBOL_ZLIB_COMPRESSED,
+  YSZINT_CHAINED_SYMBOL_UNCOMPRESSED,
+  YSZINT_CHAINED_SYMBOL_ZLIB_COMPRESSED,
 };
 
-struct _FridaChainedImport
+struct _YszintChainedImport
 {
   uint32_t lib_ordinal :  8,
            weak_import :  1,
            name_offset : 23;
 };
 
-struct _FridaChainedImportAddend
+struct _YszintChainedImportAddend
 {
   uint32_t lib_ordinal :  8,
            weak_import :  1,
@@ -216,7 +216,7 @@ struct _FridaChainedImportAddend
   int32_t  addend;
 };
 
-struct _FridaChainedImportAddend64
+struct _YszintChainedImportAddend64
 {
   uint64_t lib_ordinal : 16,
            weak_import :  1,
@@ -225,7 +225,7 @@ struct _FridaChainedImportAddend64
   uint64_t addend;
 };
 
-#define FRIDA_TEMP_FAILURE_RETRY(expression) \
+#define YSZINT_TEMP_FAILURE_RETRY(expression) \
   ({ \
     ssize_t __result; \
     \
@@ -235,27 +235,27 @@ struct _FridaChainedImportAddend64
     __result; \
   })
 
-static void frida_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uint16_t num_symbols, const uint64_t * symbols,
+static void yszint_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uint16_t num_symbols, const uint64_t * symbols,
     uint16_t num_regions, uint64_t * regions);
 
-static void frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, struct mach_header_64 * mach_header,
-    size_t preferred_base_address, const FridaUploadApi * api);
-static void frida_process_chained_fixups_in_segment_generic64 (void * cursor, FridaChainedPtrFormat format, uint64_t actual_base_address,
+static void yszint_process_chained_fixups (const YszintChainedFixupsHeader * fixups_header, struct mach_header_64 * mach_header,
+    size_t preferred_base_address, const YszintUploadApi * api);
+static void yszint_process_chained_fixups_in_segment_generic64 (void * cursor, YszintChainedPtrFormat format, uint64_t actual_base_address,
     uint64_t preferred_base_address, void ** bound_pointers);
-static void frida_process_chained_fixups_in_segment_arm64e (void * cursor, FridaChainedPtrFormat format, uint64_t actual_base_address,
+static void yszint_process_chained_fixups_in_segment_arm64e (void * cursor, YszintChainedPtrFormat format, uint64_t actual_base_address,
     uint64_t preferred_base_address, void ** bound_pointers);
-static void * frida_resolve_import (void ** dylib_handles, int dylib_ordinal, const char * symbol_strings, uint32_t symbol_offset,
-    const FridaUploadApi * api);
+static void * yszint_resolve_import (void ** dylib_handles, int dylib_ordinal, const char * symbol_strings, uint32_t symbol_offset,
+    const YszintUploadApi * api);
 
-static void * frida_sign_pointer (void * ptr, uint8_t key, uintptr_t diversity, bool use_address_diversity, void * address_of_ptr);
-static const char * frida_symbol_name_from_darwin (const char * name);
-static int64_t frida_sign_extend_int19 (uint64_t i19);
+static void * yszint_sign_pointer (void * ptr, uint8_t key, uintptr_t diversity, bool use_address_diversity, void * address_of_ptr);
+static const char * yszint_symbol_name_from_darwin (const char * name);
+static int64_t yszint_sign_extend_int19 (uint64_t i19);
 
-static bool frida_read_chunk (int fd, void * buffer, size_t length, size_t * bytes_read, const FridaUploadApi * api);
-static bool frida_write_chunk (int fd, const void * buffer, size_t length, size_t * bytes_written, const FridaUploadApi * api);
+static bool yszint_read_chunk (int fd, void * buffer, size_t length, size_t * bytes_read, const YszintUploadApi * api);
+static bool yszint_write_chunk (int fd, const void * buffer, size_t length, size_t * bytes_written, const YszintUploadApi * api);
 
 int64_t
-frida_receive (int listener_fd, uint64_t session_id_top, uint64_t session_id_bottom, const char * apple[], const FridaUploadApi * api)
+yszint_receive (int listener_fd, uint64_t session_id_top, uint64_t session_id_bottom, const char * apple[], const YszintUploadApi * api)
 {
   int result = 0;
   mach_port_t task;
@@ -276,37 +276,37 @@ frida_receive (int listener_fd, uint64_t session_id_top, uint64_t session_id_bot
 
     addr_len = sizeof (addr);
 
-    res = FRIDA_TEMP_FAILURE_RETRY (api->accept (listener_fd, (struct sockaddr *) &addr, &addr_len));
+    res = YSZINT_TEMP_FAILURE_RETRY (api->accept (listener_fd, (struct sockaddr *) &addr, &addr_len));
     if (res == -1)
       goto beach;
     client_fd = res;
 
-    #define FRIDA_READ_VALUE(v) \
-        if (!frida_read_chunk (client_fd, &(v), sizeof (v), NULL, api)) \
+    #define YSZINT_READ_VALUE(v) \
+        if (!yszint_read_chunk (client_fd, &(v), sizeof (v), NULL, api)) \
           goto next_client
 
-    #define FRIDA_WRITE_VALUE(v) \
-        if (!frida_write_chunk (client_fd, &(v), sizeof (v), NULL, api)) \
+    #define YSZINT_WRITE_VALUE(v) \
+        if (!yszint_write_chunk (client_fd, &(v), sizeof (v), NULL, api)) \
           goto next_client
 
-    FRIDA_READ_VALUE (client_sid);
+    YSZINT_READ_VALUE (client_sid);
     if (client_sid[0] != session_id_top || client_sid[1] != session_id_bottom)
       goto next_client;
 
     expecting_client = false;
 
-    FRIDA_WRITE_VALUE (ACK_MAGIC);
+    YSZINT_WRITE_VALUE (ACK_MAGIC);
 
     while (true)
     {
       bool success = false;
-      FridaUploadCommandType command_type;
+      YszintUploadCommandType command_type;
 
-      FRIDA_READ_VALUE (command_type);
+      YSZINT_READ_VALUE (command_type);
 
       switch (command_type)
       {
-        case FRIDA_UPLOAD_COMMAND_WRITE:
+        case YSZINT_UPLOAD_COMMAND_WRITE:
         {
           uint64_t address;
           uint32_t size;
@@ -314,8 +314,8 @@ frida_receive (int listener_fd, uint64_t session_id_top, uint64_t session_id_bot
           vm_prot_t cur_prot, max_prot;
           size_t n;
 
-          FRIDA_READ_VALUE (address);
-          FRIDA_READ_VALUE (size);
+          YSZINT_READ_VALUE (address);
+          YSZINT_READ_VALUE (size);
 
           writable_address = 0;
           success = api->vm_remap (task, &writable_address, size, 0, VM_FLAGS_ANYWHERE, task, address, FALSE, &cur_prot, &max_prot,
@@ -327,7 +327,7 @@ frida_receive (int listener_fd, uint64_t session_id_top, uint64_t session_id_bot
           if (!success)
             goto unmap_writable;
 
-          success = frida_read_chunk (client_fd, (void *) writable_address, size, &n, api);
+          success = yszint_read_chunk (client_fd, (void *) writable_address, size, &n, api);
           if (!success)
             goto unmap_writable;
 
@@ -339,70 +339,70 @@ unmap_writable:
 
           break;
         }
-        case FRIDA_UPLOAD_COMMAND_APPLY_THREADED:
+        case YSZINT_UPLOAD_COMMAND_APPLY_THREADED:
         {
           uint64_t preferred_base_address, slide;
           uint16_t num_symbols, num_regions;
 
-          FRIDA_READ_VALUE (preferred_base_address);
-          FRIDA_READ_VALUE (slide);
+          YSZINT_READ_VALUE (preferred_base_address);
+          YSZINT_READ_VALUE (slide);
 
-          FRIDA_READ_VALUE (num_symbols);
+          YSZINT_READ_VALUE (num_symbols);
           uint64_t symbols[num_symbols];
-          if (!frida_read_chunk (client_fd, symbols, num_symbols * sizeof (uint64_t), NULL, api))
+          if (!yszint_read_chunk (client_fd, symbols, num_symbols * sizeof (uint64_t), NULL, api))
             goto next_client;
 
-          FRIDA_READ_VALUE (num_regions);
+          YSZINT_READ_VALUE (num_regions);
           uint64_t regions[num_regions];
-          if (!frida_read_chunk (client_fd, regions, num_regions * sizeof (uint64_t), NULL, api))
+          if (!yszint_read_chunk (client_fd, regions, num_regions * sizeof (uint64_t), NULL, api))
             goto next_client;
 
-          frida_apply_threaded_items (preferred_base_address, slide, num_symbols, symbols, num_regions, regions);
+          yszint_apply_threaded_items (preferred_base_address, slide, num_symbols, symbols, num_regions, regions);
 
           success = true;
 
           break;
         }
-        case FRIDA_UPLOAD_COMMAND_PROCESS_FIXUPS:
+        case YSZINT_UPLOAD_COMMAND_PROCESS_FIXUPS:
         {
           uint64_t fixups_header_address, mach_header_address, preferred_base_address;
 
-          FRIDA_READ_VALUE (fixups_header_address);
-          FRIDA_READ_VALUE (mach_header_address);
-          FRIDA_READ_VALUE (preferred_base_address);
+          YSZINT_READ_VALUE (fixups_header_address);
+          YSZINT_READ_VALUE (mach_header_address);
+          YSZINT_READ_VALUE (preferred_base_address);
 
-          frida_process_chained_fixups ((const FridaChainedFixupsHeader *) fixups_header_address,
+          yszint_process_chained_fixups ((const YszintChainedFixupsHeader *) fixups_header_address,
               (struct mach_header_64 *) mach_header_address, (size_t) preferred_base_address, api);
 
           success = true;
 
           break;
         }
-        case FRIDA_UPLOAD_COMMAND_PROTECT:
+        case YSZINT_UPLOAD_COMMAND_PROTECT:
         {
           uint64_t address;
           uint32_t size;
           int32_t prot;
 
-          FRIDA_READ_VALUE (address);
-          FRIDA_READ_VALUE (size);
-          FRIDA_READ_VALUE (prot);
+          YSZINT_READ_VALUE (address);
+          YSZINT_READ_VALUE (size);
+          YSZINT_READ_VALUE (prot);
 
           success = api->mprotect ((void *) address, size, prot) == 0;
 
           break;
         }
-        case FRIDA_UPLOAD_COMMAND_CONSTRUCT_FROM_POINTERS:
+        case YSZINT_UPLOAD_COMMAND_CONSTRUCT_FROM_POINTERS:
         {
           uint64_t address;
           uint32_t count;
-          FridaConstructorFunc * constructors;
+          YszintConstructorFunc * constructors;
           uint32_t i;
 
-          FRIDA_READ_VALUE (address);
-          FRIDA_READ_VALUE (count);
+          YSZINT_READ_VALUE (address);
+          YSZINT_READ_VALUE (count);
 
-          constructors = (FridaConstructorFunc *) address;
+          constructors = (YszintConstructorFunc *) address;
 
           for (i = 0; i != count; i++)
           {
@@ -417,7 +417,7 @@ unmap_writable:
 
           break;
         }
-        case FRIDA_UPLOAD_COMMAND_CONSTRUCT_FROM_OFFSETS:
+        case YSZINT_UPLOAD_COMMAND_CONSTRUCT_FROM_OFFSETS:
         {
           uint64_t address;
           uint32_t count;
@@ -425,20 +425,20 @@ unmap_writable:
           uint32_t * constructor_offsets;
           uint32_t i;
 
-          FRIDA_READ_VALUE (address);
-          FRIDA_READ_VALUE (count);
-          FRIDA_READ_VALUE (mach_header_address);
+          YSZINT_READ_VALUE (address);
+          YSZINT_READ_VALUE (count);
+          YSZINT_READ_VALUE (mach_header_address);
 
           constructor_offsets = (uint32_t *) address;
 
           for (i = 0; i != count; i++)
           {
-            FridaConstructorFunc constructor;
+            YszintConstructorFunc constructor;
             const int argc = 0;
             const char * argv[] = { NULL };
             const char * env[] = { NULL };
 
-            constructor = (FridaConstructorFunc) (mach_header_address + constructor_offsets[i]);
+            constructor = (YszintConstructorFunc) (mach_header_address + constructor_offsets[i]);
 
             constructor (argc, argv, env, apple, &result);
           }
@@ -447,9 +447,9 @@ unmap_writable:
 
           break;
         }
-        case FRIDA_UPLOAD_COMMAND_CHECK:
+        case YSZINT_UPLOAD_COMMAND_CHECK:
         {
-          FRIDA_WRITE_VALUE (ACK_MAGIC);
+          YSZINT_WRITE_VALUE (ACK_MAGIC);
 
           success = true;
 
@@ -486,7 +486,7 @@ beach:
 }
 
 static void
-frida_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uint16_t num_symbols, const uint64_t * symbols,
+yszint_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uint16_t num_symbols, const uint64_t * symbols,
     uint16_t num_regions, uint64_t * regions)
 {
   uint16_t i;
@@ -500,7 +500,7 @@ frida_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uin
     {
       uint64_t value;
       bool is_authenticated;
-      FridaDarwinThreadedItemType type;
+      YszintDarwinThreadedItemType type;
       uint8_t key;
       bool has_address_diversity;
       uint16_t diversity;
@@ -510,26 +510,26 @@ frida_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uin
 
       is_authenticated      = (value >> 63) & 1;
       type                  = (value >> 62) & 1;
-      delta                 = (value >> 51) & FRIDA_INT11_MASK;
-      key                   = (value >> 49) & FRIDA_INT2_MASK;
+      delta                 = (value >> 51) & YSZINT_INT11_MASK;
+      key                   = (value >> 49) & YSZINT_INT2_MASK;
       has_address_diversity = (value >> 48) & 1;
-      diversity             = (value >> 32) & FRIDA_INT16_MASK;
+      diversity             = (value >> 32) & YSZINT_INT16_MASK;
 
-      if (type == FRIDA_DARWIN_THREADED_BIND)
+      if (type == YSZINT_DARWIN_THREADED_BIND)
       {
         uint16_t bind_ordinal;
 
-        bind_ordinal = value & FRIDA_INT16_MASK;
+        bind_ordinal = value & YSZINT_INT16_MASK;
 
         bound_value = symbols[bind_ordinal];
       }
-      else if (type == FRIDA_DARWIN_THREADED_REBASE)
+      else if (type == YSZINT_DARWIN_THREADED_REBASE)
       {
         uint64_t rebase_address;
 
         if (is_authenticated)
         {
-          rebase_address = value & FRIDA_INT32_MASK;
+          rebase_address = value & YSZINT_INT32_MASK;
         }
         else
         {
@@ -558,7 +558,7 @@ frida_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uin
 
       if (is_authenticated)
       {
-        *slot = (uint64_t) frida_sign_pointer ((void *) bound_value, key, diversity, has_address_diversity, slot);
+        *slot = (uint64_t) yszint_sign_pointer ((void *) bound_value, key, diversity, has_address_diversity, slot);
       }
       else
       {
@@ -572,8 +572,8 @@ frida_apply_threaded_items (uint64_t preferred_base_address, uint64_t slide, uin
 }
 
 static void
-frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, struct mach_header_64 * mach_header,
-    size_t preferred_base_address, const FridaUploadApi * api)
+yszint_process_chained_fixups (const YszintChainedFixupsHeader * fixups_header, struct mach_header_64 * mach_header,
+    size_t preferred_base_address, const YszintUploadApi * api)
 {
   mach_port_t task;
   mach_vm_address_t slab_start;
@@ -586,7 +586,7 @@ frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, st
   void ** bound_pointers;
   size_t bound_count, i;
   const char * symbols;
-  const FridaChainedStartsInImage * image_starts;
+  const YszintChainedStartsInImage * image_starts;
   uint32_t seg_index;
 
   task = api->_mach_task_self ();
@@ -635,44 +635,44 @@ frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, st
 
   switch (fixups_header->imports_format)
   {
-    case FRIDA_CHAINED_IMPORT:
+    case YSZINT_CHAINED_IMPORT:
     {
-      const FridaChainedImport * imports = ((const void *) fixups_header + fixups_header->imports_offset);
+      const YszintChainedImport * imports = ((const void *) fixups_header + fixups_header->imports_offset);
 
       for (i = 0; i != bound_count; i++)
       {
-        const FridaChainedImport * import = &imports[i];
+        const YszintChainedImport * import = &imports[i];
 
-        bound_pointers[i] = frida_resolve_import (dylib_handles,
+        bound_pointers[i] = yszint_resolve_import (dylib_handles,
             import->lib_ordinal, symbols, import->name_offset, api);
       }
 
       break;
     }
-    case FRIDA_CHAINED_IMPORT_ADDEND:
+    case YSZINT_CHAINED_IMPORT_ADDEND:
     {
-      const FridaChainedImportAddend * imports = ((const void *) fixups_header + fixups_header->imports_offset);
+      const YszintChainedImportAddend * imports = ((const void *) fixups_header + fixups_header->imports_offset);
 
       for (i = 0; i != bound_count; i++)
       {
-        const FridaChainedImportAddend * import = &imports[i];
+        const YszintChainedImportAddend * import = &imports[i];
 
-        bound_pointers[i] = frida_resolve_import (dylib_handles,
+        bound_pointers[i] = yszint_resolve_import (dylib_handles,
             import->lib_ordinal, symbols, import->name_offset, api);
         bound_pointers[i] += import->addend;
       }
 
       break;
     }
-    case FRIDA_CHAINED_IMPORT_ADDEND64:
+    case YSZINT_CHAINED_IMPORT_ADDEND64:
     {
-      const FridaChainedImportAddend64 * imports = ((const void *) fixups_header + fixups_header->imports_offset);
+      const YszintChainedImportAddend64 * imports = ((const void *) fixups_header + fixups_header->imports_offset);
 
       for (i = 0; i != bound_count; i++)
       {
-        const FridaChainedImportAddend64 * import = &imports[i];
+        const YszintChainedImportAddend64 * import = &imports[i];
 
-        bound_pointers[i] = frida_resolve_import (dylib_handles,
+        bound_pointers[i] = yszint_resolve_import (dylib_handles,
             import->lib_ordinal, symbols, import->name_offset, api);
         bound_pointers[i] += import->addend;
       }
@@ -681,19 +681,19 @@ frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, st
     }
   }
 
-  image_starts = (const FridaChainedStartsInImage *) ((const void *) fixups_header + fixups_header->starts_offset);
+  image_starts = (const YszintChainedStartsInImage *) ((const void *) fixups_header + fixups_header->starts_offset);
 
   for (seg_index = 0; seg_index != image_starts->seg_count; seg_index++)
   {
     const uint32_t seg_offset = image_starts->seg_info_offset[seg_index];
-    const FridaChainedStartsInSegment * seg_starts;
-    FridaChainedPtrFormat format;
+    const YszintChainedStartsInSegment * seg_starts;
+    YszintChainedPtrFormat format;
     uint16_t page_index;
 
     if (seg_offset == 0)
       continue;
 
-    seg_starts = (const FridaChainedStartsInSegment *) ((const void *) image_starts + seg_offset);
+    seg_starts = (const YszintChainedStartsInSegment *) ((const void *) image_starts + seg_offset);
     format = seg_starts->pointer_format;
 
     for (page_index = 0; page_index != seg_starts->page_count; page_index++)
@@ -702,19 +702,19 @@ frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, st
       void * cursor;
 
       start = seg_starts->page_start[page_index];
-      if (start == FRIDA_CHAINED_PTR_START_NONE)
+      if (start == YSZINT_CHAINED_PTR_START_NONE)
         continue;
       /* Ignoring MULTI for now as it only applies to 32-bit formats. */
 
       cursor = (void *) mach_header + seg_starts->segment_offset + (page_index * seg_starts->page_size) + start;
 
-      if (format == FRIDA_CHAINED_PTR_64 || format == FRIDA_CHAINED_PTR_64_OFFSET)
+      if (format == YSZINT_CHAINED_PTR_64 || format == YSZINT_CHAINED_PTR_64_OFFSET)
       {
-        frida_process_chained_fixups_in_segment_generic64 (cursor, format, (uintptr_t) mach_header, preferred_base_address, bound_pointers);
+        yszint_process_chained_fixups_in_segment_generic64 (cursor, format, (uintptr_t) mach_header, preferred_base_address, bound_pointers);
       }
       else
       {
-        frida_process_chained_fixups_in_segment_arm64e (cursor, format, (uintptr_t) mach_header, preferred_base_address, bound_pointers);
+        yszint_process_chained_fixups_in_segment_arm64e (cursor, format, (uintptr_t) mach_header, preferred_base_address, bound_pointers);
       }
     }
   }
@@ -723,7 +723,7 @@ frida_process_chained_fixups (const FridaChainedFixupsHeader * fixups_header, st
 }
 
 static void
-frida_process_chained_fixups_in_segment_generic64 (void * cursor, FridaChainedPtrFormat format, uint64_t actual_base_address,
+yszint_process_chained_fixups_in_segment_generic64 (void * cursor, YszintChainedPtrFormat format, uint64_t actual_base_address,
     uint64_t preferred_base_address, void ** bound_pointers)
 {
   const int64_t slide = actual_base_address - preferred_base_address;
@@ -736,7 +736,7 @@ frida_process_chained_fixups_in_segment_generic64 (void * cursor, FridaChainedPt
 
     if ((*slot >> 63) == 0)
     {
-      FridaChainedPtr64Rebase * item = cursor;
+      YszintChainedPtr64Rebase * item = cursor;
       uint64_t top_8_bits, bottom_36_bits, unpacked_target;
 
       delta = item->next;
@@ -745,14 +745,14 @@ frida_process_chained_fixups_in_segment_generic64 (void * cursor, FridaChainedPt
       bottom_36_bits = item->target;
       unpacked_target = top_8_bits | bottom_36_bits;
 
-      if (format == FRIDA_CHAINED_PTR_64_OFFSET)
+      if (format == YSZINT_CHAINED_PTR_64_OFFSET)
         *slot = actual_base_address + unpacked_target;
       else
         *slot = unpacked_target + slide;
     }
     else
     {
-      FridaChainedPtr64Bind * item = cursor;
+      YszintChainedPtr64Bind * item = cursor;
 
       delta = item->next;
 
@@ -767,7 +767,7 @@ frida_process_chained_fixups_in_segment_generic64 (void * cursor, FridaChainedPt
 }
 
 static void
-frida_process_chained_fixups_in_segment_arm64e (void * cursor, FridaChainedPtrFormat format, uint64_t actual_base_address,
+yszint_process_chained_fixups_in_segment_arm64e (void * cursor, YszintChainedPtrFormat format, uint64_t actual_base_address,
     uint64_t preferred_base_address, void ** bound_pointers)
 {
   const int64_t slide = actual_base_address - preferred_base_address;
@@ -782,7 +782,7 @@ frida_process_chained_fixups_in_segment_arm64e (void * cursor, FridaChainedPtrFo
     {
       case 0b00:
       {
-        FridaChainedPtrArm64eRebase * item = cursor;
+        YszintChainedPtrArm64eRebase * item = cursor;
         uint64_t top_8_bits, bottom_43_bits, unpacked_target;
 
         delta = item->next;
@@ -792,7 +792,7 @@ frida_process_chained_fixups_in_segment_arm64e (void * cursor, FridaChainedPtrFo
 
         unpacked_target = top_8_bits | bottom_43_bits;
 
-        if (format == FRIDA_CHAINED_PTR_ARM64E)
+        if (format == YSZINT_CHAINED_PTR_ARM64E)
           *slot = unpacked_target + slide;
         else
           *slot = actual_base_address + unpacked_target;
@@ -801,45 +801,45 @@ frida_process_chained_fixups_in_segment_arm64e (void * cursor, FridaChainedPtrFo
       }
       case 0b01:
       {
-        FridaChainedPtrArm64eBind * item = cursor;
-        FridaChainedPtrArm64eBind24 * item24 = cursor;
+        YszintChainedPtrArm64eBind * item = cursor;
+        YszintChainedPtrArm64eBind24 * item24 = cursor;
         uint32_t ordinal;
 
         delta = item->next;
 
-        ordinal = (format == FRIDA_CHAINED_PTR_ARM64E_USERLAND24)
+        ordinal = (format == YSZINT_CHAINED_PTR_ARM64E_USERLAND24)
             ? item24->ordinal
             : item->ordinal;
 
         *slot = (uint64_t) (bound_pointers[ordinal] +
-            frida_sign_extend_int19 (item->addend));
+            yszint_sign_extend_int19 (item->addend));
 
         break;
       }
       case 0b10:
       {
-        FridaChainedPtrArm64eAuthRebase * item = cursor;
+        YszintChainedPtrArm64eAuthRebase * item = cursor;
 
         delta = item->next;
 
-        *slot = (uint64_t) frida_sign_pointer ((void *) (preferred_base_address + item->target + slide), item->key, item->diversity,
+        *slot = (uint64_t) yszint_sign_pointer ((void *) (preferred_base_address + item->target + slide), item->key, item->diversity,
             item->addr_div, slot);
 
         break;
       }
       case 0b11:
       {
-        FridaChainedPtrArm64eAuthBind * item = cursor;
-        FridaChainedPtrArm64eAuthBind24 * item24 = cursor;
+        YszintChainedPtrArm64eAuthBind * item = cursor;
+        YszintChainedPtrArm64eAuthBind24 * item24 = cursor;
         uint32_t ordinal;
 
         delta = item->next;
 
-        ordinal = (format == FRIDA_CHAINED_PTR_ARM64E_USERLAND24)
+        ordinal = (format == YSZINT_CHAINED_PTR_ARM64E_USERLAND24)
             ? item24->ordinal
             : item->ordinal;
 
-        *slot = (uint64_t) frida_sign_pointer (bound_pointers[ordinal], item->key, item->diversity, item->addr_div, slot);
+        *slot = (uint64_t) yszint_sign_pointer (bound_pointers[ordinal], item->key, item->diversity, item->addr_div, slot);
 
         break;
       }
@@ -853,8 +853,8 @@ frida_process_chained_fixups_in_segment_arm64e (void * cursor, FridaChainedPtrFo
 }
 
 static void *
-frida_resolve_import (void ** dylib_handles, int dylib_ordinal, const char * symbol_strings, uint32_t symbol_offset,
-    const FridaUploadApi * api)
+yszint_resolve_import (void ** dylib_handles, int dylib_ordinal, const char * symbol_strings, uint32_t symbol_offset,
+    const YszintUploadApi * api)
 {
   void * result;
   const char * raw_name, * name;
@@ -863,7 +863,7 @@ frida_resolve_import (void ** dylib_handles, int dylib_ordinal, const char * sym
     return NULL; /* Placeholder if we ever need to support this. */
 
   raw_name = symbol_strings + symbol_offset;
-  name = frida_symbol_name_from_darwin (raw_name);
+  name = yszint_symbol_name_from_darwin (raw_name);
 
   result = api->dlsym (dylib_handles[dylib_ordinal - 1], name);
 
@@ -873,7 +873,7 @@ frida_resolve_import (void ** dylib_handles, int dylib_ordinal, const char * sym
 }
 
 static void *
-frida_sign_pointer (void * ptr, uint8_t key, uintptr_t diversity, bool use_address_diversity, void * address_of_ptr)
+yszint_sign_pointer (void * ptr, uint8_t key, uintptr_t diversity, bool use_address_diversity, void * address_of_ptr)
 {
   void * p = ptr;
   uintptr_t d = diversity;
@@ -901,13 +901,13 @@ frida_sign_pointer (void * ptr, uint8_t key, uintptr_t diversity, bool use_addre
 }
 
 static const char *
-frida_symbol_name_from_darwin (const char * name)
+yszint_symbol_name_from_darwin (const char * name)
 {
   return (name[0] == '_') ? name + 1 : name;
 }
 
 static int64_t
-frida_sign_extend_int19 (uint64_t i19)
+yszint_sign_extend_int19 (uint64_t i19)
 {
   int64_t result;
   bool sign_bit_set;
@@ -922,7 +922,7 @@ frida_sign_extend_int19 (uint64_t i19)
 }
 
 static bool
-frida_read_chunk (int fd, void * buffer, size_t length, size_t * bytes_read, const FridaUploadApi * api)
+yszint_read_chunk (int fd, void * buffer, size_t length, size_t * bytes_read, const YszintUploadApi * api)
 {
   void * cursor = buffer;
   size_t remaining = length;
@@ -934,7 +934,7 @@ frida_read_chunk (int fd, void * buffer, size_t length, size_t * bytes_read, con
   {
     ssize_t n;
 
-    n = FRIDA_TEMP_FAILURE_RETRY (api->read (fd, cursor, remaining));
+    n = YSZINT_TEMP_FAILURE_RETRY (api->read (fd, cursor, remaining));
     if (n <= 0)
       return false;
 
@@ -949,7 +949,7 @@ frida_read_chunk (int fd, void * buffer, size_t length, size_t * bytes_read, con
 }
 
 static bool
-frida_write_chunk (int fd, const void * buffer, size_t length, size_t * bytes_written, const FridaUploadApi * api)
+yszint_write_chunk (int fd, const void * buffer, size_t length, size_t * bytes_written, const YszintUploadApi * api)
 {
   const void * cursor = buffer;
   size_t remaining = length;
@@ -961,7 +961,7 @@ frida_write_chunk (int fd, const void * buffer, size_t length, size_t * bytes_wr
   {
     ssize_t n;
 
-    n = FRIDA_TEMP_FAILURE_RETRY (api->write (fd, cursor, remaining));
+    n = YSZINT_TEMP_FAILURE_RETRY (api->write (fd, cursor, remaining));
     if (n <= 0)
       return false;
 
@@ -984,11 +984,11 @@ frida_write_chunk (int fd, const void * buffer, size_t length, size_t * bytes_wr
 # undef BUILDING_TEST_PROGRAM
 # include "upload-listener.c"
 # define BUILDING_TEST_PROGRAM
-# undef FRIDA_WRITE_VALUE
+# undef YSZINT_WRITE_VALUE
 
-typedef struct _FridaTestState FridaTestState;
+typedef struct _YszintTestState YszintTestState;
 
-struct _FridaTestState
+struct _YszintTestState
 {
   uint16_t port;
 
@@ -998,24 +998,24 @@ struct _FridaTestState
   uint8_t target_a[4];
   uint8_t target_b[2];
 
-  const FridaUploadApi * api;
+  const YszintUploadApi * api;
 };
 
-static void * frida_emulate_client (void * user_data);
+static void * yszint_emulate_client (void * user_data);
 
 int
 main (void)
 {
-  const FridaUploadApi api = FRIDA_UPLOAD_API_INIT;
+  const YszintUploadApi api = YSZINT_UPLOAD_API_INIT;
   uint64_t result;
   uint8_t error_code;
   uint32_t listener_fd;
   uint16_t port;
   pthread_t client_thread;
-  FridaTestState state;
+  YszintTestState state;
   const char * apple[] = { NULL };
 
-  result = frida_listen (FRIDA_RX_BUFFER_SIZE, &api);
+  result = yszint_listen (YSZINT_RX_BUFFER_SIZE, &api);
 
   error_code  = (result >> 56) & 0xff;
   listener_fd = (result >> 16) & 0xffffffff;
@@ -1039,9 +1039,9 @@ main (void)
 
   state.api = &api;
 
-  pthread_create (&client_thread, NULL, frida_emulate_client, &state);
+  pthread_create (&client_thread, NULL, yszint_emulate_client, &state);
 
-  frida_receive (listener_fd, 1, 2, apple, &api);
+  yszint_receive (listener_fd, 1, 2, apple, &api);
 
   pthread_join (client_thread, NULL);
 
@@ -1056,15 +1056,15 @@ main (void)
 }
 
 static void *
-frida_emulate_client (void * user_data)
+yszint_emulate_client (void * user_data)
 {
-  FridaTestState * state = user_data;
-  const FridaUploadApi * api = state->api;
+  YszintTestState * state = user_data;
+  const YszintUploadApi * api = state->api;
   struct sockaddr_in addr;
   int fd;
   int res;
   bool success;
-  const FridaUploadCommandType write_command_type = FRIDA_UPLOAD_COMMAND_WRITE;
+  const YszintUploadCommandType write_command_type = YSZINT_UPLOAD_COMMAND_WRITE;
   uint64_t address;
   uint32_t size;
   uint8_t val_a[2], val_b;
@@ -1076,32 +1076,32 @@ frida_emulate_client (void * user_data)
   addr.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
   addr.sin_port = htons (state->port);
 
-  res = FRIDA_TEMP_FAILURE_RETRY (connect (fd, (const struct sockaddr *) &addr, sizeof (addr)));
+  res = YSZINT_TEMP_FAILURE_RETRY (connect (fd, (const struct sockaddr *) &addr, sizeof (addr)));
   assert (res != -1);
 
-  #define FRIDA_WRITE_VALUE(v) \
-      success = frida_write_chunk (fd, &(v), sizeof (v), NULL, api); \
+  #define YSZINT_WRITE_VALUE(v) \
+      success = yszint_write_chunk (fd, &(v), sizeof (v), NULL, api); \
       assert (success)
 
-  FRIDA_WRITE_VALUE (state->session_id_top);
-  FRIDA_WRITE_VALUE (state->session_id_bottom);
+  YSZINT_WRITE_VALUE (state->session_id_top);
+  YSZINT_WRITE_VALUE (state->session_id_bottom);
 
-  FRIDA_WRITE_VALUE (write_command_type);
+  YSZINT_WRITE_VALUE (write_command_type);
   address = (uint64_t) &state->target_a;
-  FRIDA_WRITE_VALUE (address);
+  YSZINT_WRITE_VALUE (address);
   size = 2;
-  FRIDA_WRITE_VALUE (size);
+  YSZINT_WRITE_VALUE (size);
   val_a[0] = 1;
   val_a[1] = 2;
-  FRIDA_WRITE_VALUE (val_a);
+  YSZINT_WRITE_VALUE (val_a);
 
-  FRIDA_WRITE_VALUE (write_command_type);
+  YSZINT_WRITE_VALUE (write_command_type);
   address = (uint64_t) &state->target_b;
-  FRIDA_WRITE_VALUE (address);
+  YSZINT_WRITE_VALUE (address);
   size = 1;
-  FRIDA_WRITE_VALUE (size);
+  YSZINT_WRITE_VALUE (size);
   val_b = 5;
-  FRIDA_WRITE_VALUE (val_b);
+  YSZINT_WRITE_VALUE (val_b);
 
   api->close (fd);
 

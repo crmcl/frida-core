@@ -1,7 +1,7 @@
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #include "../darwin/icon-helpers.h"
-#include "frida-base.h"
+#include "yszint-base.h"
 
 typedef struct _FridaFruityModel FridaFruityModel;
 

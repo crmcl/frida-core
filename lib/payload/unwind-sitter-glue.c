@@ -1,23 +1,23 @@
-#include "frida-payload.h"
+#include "yszint-payload.h"
 
 #ifdef HAVE_DARWIN
 
 #include <gum/gumdarwin.h>
 #include <gum/gummemory.h>
 
-#define FRIDA_MH_MAGIC_64 0xfeedfacf
+#define YSZINT_MH_MAGIC_64 0xfeedfacf
 
-typedef struct _FridaFillInfoContext FridaFillInfoContext;
-typedef struct _FridaDyldUnwindSections FridaDyldUnwindSections;
-typedef struct _FridaCreateArgs FridaCreateArgs;
+typedef struct _YszintFillInfoContext YszintFillInfoContext;
+typedef struct _YszintDyldUnwindSections YszintDyldUnwindSections;
+typedef struct _YszintCreateArgs YszintCreateArgs;
 
-struct _FridaFillInfoContext
+struct _YszintFillInfoContext
 {
-  FridaDyldUnwindSections * info;
+  YszintDyldUnwindSections * info;
   guint missing_info;
 };
 
-struct _FridaDyldUnwindSections
+struct _YszintDyldUnwindSections
 {
   const void * mh;
   const void * dwarf_section;
@@ -26,65 +26,65 @@ struct _FridaDyldUnwindSections
   uintptr_t compact_unwind_section_length;
 };
 
-struct _FridaCreateArgs
+struct _YszintCreateArgs
 {
   GumAddress range_start;
   GumAddress range_end;
 };
 
-static FridaDyldUnwindSections * frida_get_cached_sections (GumAddress range_start, GumAddress range_end);
-static FridaDyldUnwindSections * frida_create_cached_sections (FridaCreateArgs * args);
-static gboolean frida_fill_info (const GumDarwinSectionDetails * details, FridaFillInfoContext * ctx);
+static YszintDyldUnwindSections * yszint_get_cached_sections (GumAddress range_start, GumAddress range_end);
+static YszintDyldUnwindSections * yszint_create_cached_sections (YszintCreateArgs * args);
+static gboolean yszint_fill_info (const GumDarwinSectionDetails * details, YszintFillInfoContext * ctx);
 
 void
-_frida_unwind_sitter_fill_unwind_sections (GumAddress invader_start, GumAddress invader_end, void * info)
+_yszint_unwind_sitter_fill_unwind_sections (GumAddress invader_start, GumAddress invader_end, void * info)
 {
-  FridaDyldUnwindSections * unwind_sections = info;
-  FridaDyldUnwindSections * cached;
+  YszintDyldUnwindSections * unwind_sections = info;
+  YszintDyldUnwindSections * cached;
 
-  cached = frida_get_cached_sections (invader_start, invader_end);
+  cached = yszint_get_cached_sections (invader_start, invader_end);
   if (cached == NULL)
     return;
 
-  memcpy (unwind_sections, cached, sizeof (FridaDyldUnwindSections));
+  memcpy (unwind_sections, cached, sizeof (YszintDyldUnwindSections));
 }
 
-static FridaDyldUnwindSections *
-frida_get_cached_sections (GumAddress range_start, GumAddress range_end)
+static YszintDyldUnwindSections *
+yszint_get_cached_sections (GumAddress range_start, GumAddress range_end)
 {
   static GOnce get_sections_once = G_ONCE_INIT;
-  FridaCreateArgs args;
+  YszintCreateArgs args;
 
   args.range_start = range_start;
   args.range_end = range_end;
 
-  g_once (&get_sections_once, (GThreadFunc) frida_create_cached_sections, &args);
+  g_once (&get_sections_once, (GThreadFunc) yszint_create_cached_sections, &args);
 
-  return (FridaDyldUnwindSections *) get_sections_once.retval;
+  return (YszintDyldUnwindSections *) get_sections_once.retval;
 }
 
-static FridaDyldUnwindSections *
-frida_create_cached_sections (FridaCreateArgs * args)
+static YszintDyldUnwindSections *
+yszint_create_cached_sections (YszintCreateArgs * args)
 {
-  FridaDyldUnwindSections * cached_sections;
+  YszintDyldUnwindSections * cached_sections;
   gsize page_size;
   gpointer header;
   GumPageProtection prot;
   GumDarwinModule * module;
-  FridaFillInfoContext ctx;
+  YszintFillInfoContext ctx;
 
   page_size = gum_query_page_size ();
   header = GSIZE_TO_POINTER (args->range_start);
 
   while ((gum_memory_query_protection (header, &prot) && (prot & GUM_PAGE_READ) == 0) ||
-      (*(guint32 *) header != FRIDA_MH_MAGIC_64 && header + 4 <= GSIZE_TO_POINTER (args->range_end)))
+      (*(guint32 *) header != YSZINT_MH_MAGIC_64 && header + 4 <= GSIZE_TO_POINTER (args->range_end)))
   {
     header += page_size;
   }
-  if (*(guint32 *) header != FRIDA_MH_MAGIC_64)
+  if (*(guint32 *) header != YSZINT_MH_MAGIC_64)
     return NULL;
 
-  cached_sections = g_slice_new0 (FridaDyldUnwindSections);
+  cached_sections = g_slice_new0 (YszintDyldUnwindSections);
   cached_sections->mh = header;
 
   module = gum_darwin_module_new_from_memory ("Frida", mach_task_self (), GPOINTER_TO_SIZE (header),
@@ -94,7 +94,7 @@ frida_create_cached_sections (FridaCreateArgs * args)
 
   ctx.info = cached_sections;
   ctx.missing_info = 2;
-  gum_darwin_module_enumerate_sections (module, (GumFoundDarwinSectionFunc) frida_fill_info, &ctx);
+  gum_darwin_module_enumerate_sections (module, (GumFoundDarwinSectionFunc) yszint_fill_info, &ctx);
 
   g_object_unref (module);
 
@@ -102,7 +102,7 @@ frida_create_cached_sections (FridaCreateArgs * args)
 }
 
 static gboolean
-frida_fill_info (const GumDarwinSectionDetails * details, FridaFillInfoContext * ctx)
+yszint_fill_info (const GumDarwinSectionDetails * details, YszintFillInfoContext * ctx)
 {
   if (strcmp ("__TEXT", details->segment_name) != 0)
     return TRUE;

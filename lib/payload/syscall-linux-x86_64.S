@@ -27,10 +27,10 @@
  * SUCH DAMAGE.
  */
 
-#define frida_asm_align 16
-#define frida_asm_custom_entry(f)
-#define frida_asm_custom_end(f)
-#define frida_asm_function_type @function
+#define yszint_asm_align 16
+#define yszint_asm_custom_entry(f)
+#define yszint_asm_custom_end(f)
+#define yszint_asm_function_type @function
 
 #include "syscall-linux.h"
 
@@ -59,11 +59,11 @@ ENTRY_PRIVATE(syscall)
 
   # Make the system call.
   syscall
-  cmpq    $-FRIDA_MAX_ERRNO, %rax
+  cmpq    $-YSZINT_MAX_ERRNO, %rax
   jb      1f
   negl    %eax
   movl    %eax, %edi
-  call    _frida_set_errno
+  call    _yszint_set_errno
 1:
   ret
 END(syscall)

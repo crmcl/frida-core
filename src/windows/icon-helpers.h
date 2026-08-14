@@ -1,26 +1,26 @@
-#ifndef __FRIDA_WINDOWS_ICON_HELPERS_H__
-#define __FRIDA_WINDOWS_ICON_HELPERS_H__
+#ifndef __YSZINT_WINDOWS_ICON_HELPERS_H__
+#define __YSZINT_WINDOWS_ICON_HELPERS_H__
 
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #define VC_EXTRALEAN
 #include <windows.h>
 #undef VC_EXTRALEAN
 
-typedef enum _FridaIconSize FridaIconSize;
+typedef enum _YszintIconSize YszintIconSize;
 
-enum _FridaIconSize
+enum _YszintIconSize
 {
-  FRIDA_ICON_SMALL,
-  FRIDA_ICON_LARGE
+  YSZINT_ICON_SMALL,
+  YSZINT_ICON_LARGE
 };
 
-GVariant * _frida_icon_from_process_or_file (DWORD pid, WCHAR * filename, FridaIconSize size);
+GVariant * _yszint_icon_from_process_or_file (DWORD pid, WCHAR * filename, YszintIconSize size);
 
-GVariant * _frida_icon_from_process (DWORD pid, FridaIconSize size);
-GVariant * _frida_icon_from_file (WCHAR * filename, FridaIconSize size);
-GVariant * _frida_icon_from_resource_url (WCHAR * resource_url, FridaIconSize size);
+GVariant * _yszint_icon_from_process (DWORD pid, YszintIconSize size);
+GVariant * _yszint_icon_from_file (WCHAR * filename, YszintIconSize size);
+GVariant * _yszint_icon_from_resource_url (WCHAR * resource_url, YszintIconSize size);
 
-GVariant * _frida_icon_from_native_icon_handle (HICON icon, FridaIconSize size);
+GVariant * _yszint_icon_from_native_icon_handle (HICON icon, YszintIconSize size);
 
 #endif

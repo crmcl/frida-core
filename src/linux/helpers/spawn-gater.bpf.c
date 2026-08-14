@@ -1,4 +1,4 @@
-#include "frida-linux-syscalls.h"
+#include "yszint-linux-syscalls.h"
 
 #include <linux/bpf.h>
 #include <bpf/bpf_helpers.h>
@@ -34,7 +34,7 @@ int
 on_execve_enter (struct trace_event_raw_sys_enter * ctx)
 {
   __s32 nr = (__s32) ctx->id;
-  if (nr != FRIDA_LINUX_SYSCALL_EXECVE)
+  if (nr != YSZINT_LINUX_SYSCALL_EXECVE)
     return 0;
 
   ExecveEvent * e = bpf_ringbuf_reserve (&events, sizeof (ExecveEvent), 0);

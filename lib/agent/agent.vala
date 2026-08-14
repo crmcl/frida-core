@@ -1,5 +1,5 @@
-namespace Frida.Agent {
-	public void main (string agent_parameters, ref Frida.UnloadPolicy unload_policy, void * injector_state) {
+namespace Yszint.Agent {
+	public void main (string agent_parameters, ref Yszint.UnloadPolicy unload_policy, void * injector_state) {
 		if (Runner.shared_instance == null)
 			Runner.create_and_run (agent_parameters, ref unload_policy, injector_state);
 		else
@@ -113,7 +113,7 @@ namespace Frida.Agent {
 			CHILD
 		}
 
-		public static void create_and_run (string agent_parameters, ref Frida.UnloadPolicy unload_policy,
+		public static void create_and_run (string agent_parameters, ref Yszint.UnloadPolicy unload_policy,
 				void * opaque_injector_state) {
 			Environment._init ();
 
@@ -157,7 +157,7 @@ namespace Frida.Agent {
 				}
 #endif
 
-				var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+				var ignore_scope = new ThreadIgnoreScope (YSZINT_THREAD);
 
 				shared_instance = new Runner (agent_parameters, cached_agent_path, cached_agent_range);
 
@@ -207,7 +207,7 @@ namespace Frida.Agent {
 			}
 		}
 
-		public static void resume_after_transition (ref Frida.UnloadPolicy unload_policy, void * opaque_injector_state) {
+		public static void resume_after_transition (ref Yszint.UnloadPolicy unload_policy, void * opaque_injector_state) {
 			{
 #if LINUX || FREEBSD
 				var injector_state = (PosixInjectorState *) opaque_injector_state;
@@ -217,7 +217,7 @@ namespace Frida.Agent {
 				}
 #endif
 
-				var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+				var ignore_scope = new ThreadIgnoreScope (YSZINT_THREAD);
 
 				shared_instance.run_after_transition ();
 
@@ -364,7 +364,7 @@ namespace Frida.Agent {
 
 		private void keep_running_eternalized () {
 			agent_gthread = new Thread<bool> ("frida-eternal-agent", () => {
-				var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+				var ignore_scope = new ThreadIgnoreScope (YSZINT_THREAD);
 
 				agent_tid = Gum.Process.get_current_thread_id ();
 
@@ -560,7 +560,7 @@ namespace Frida.Agent {
 				}
 			} else {
 				agent_gthread = new Thread<bool> ("frida-eternal-agent", () => {
-					var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+					var ignore_scope = new ThreadIgnoreScope (YSZINT_THREAD);
 					run_after_transition ();
 					ignore_scope = null;
 
@@ -668,7 +668,7 @@ namespace Frida.Agent {
 				}
 			} else {
 				agent_gthread = new Thread<bool> ("frida-eternal-agent", () => {
-					var ignore_scope = new ThreadIgnoreScope (FRIDA_THREAD);
+					var ignore_scope = new ThreadIgnoreScope (YSZINT_THREAD);
 					run_after_transition ();
 					ignore_scope = null;
 
@@ -1654,7 +1654,7 @@ namespace Frida.Agent {
 				id: id,
 				persist_timeout: persist_timeout,
 				message_sink: sink,
-				frida_context: MainContext.ref_thread_default (),
+				yszint_context: MainContext.ref_thread_default (),
 				dbus_context: dbus_context
 			);
 		}

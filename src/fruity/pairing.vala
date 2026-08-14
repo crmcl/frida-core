@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaFruity", gir_version = "1.0")]
-namespace Frida.Fruity {
+[CCode (gir_namespace = "YszintFruity", gir_version = "1.0")]
+namespace Yszint.Fruity {
 	using OpenSSL;
 	using OpenSSL.Envelope;
 
@@ -107,7 +107,7 @@ namespace Frida.Fruity {
 #if !MACOS
 		public async TunnelConnection open_tunnel (InetAddress device_address, NetworkStack netstack,
 				Cancellable? cancellable = null) throws Error, IOError {
-			string? protocol = Environment.get_variable ("FRIDA_FRUITY_TUNNEL_PROTOCOL");
+			string? protocol = Environment.get_variable ("YSZINT_FRUITY_TUNNEL_PROTOCOL");
 			if (protocol == null)
 				protocol = "tcp";
 

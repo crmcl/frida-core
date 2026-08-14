@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class Promise<T> {
 		private Impl<T> impl;
 
@@ -49,7 +49,7 @@ namespace Frida {
 			private Gee.ArrayQueue<CompletionFuncEntry>? on_complete;
 			private Gee.ArrayQueue<ThenHandlerEntry<T>>? on_then;
 
-			public async T wait_async (Cancellable? cancellable) throws Frida.Error, IOError {
+			public async T wait_async (Cancellable? cancellable) throws Yszint.Error, IOError {
 				if (_ready)
 					return get_result ();
 
@@ -89,15 +89,15 @@ namespace Frida {
 				on_then.offer (new ThenHandlerEntry<T> ((owned) handler));
 			}
 
-			public T get_result () throws Frida.Error, IOError {
+			public T get_result () throws Yszint.Error, IOError {
 				if (error != null) {
-					if (error is Frida.Error)
-						throw (Frida.Error) error;
+					if (error is Yszint.Error)
+						throw (Yszint.Error) error;
 
 					if (error is IOError.CANCELLED)
 						throw (IOError) error;
 
-					throw new Frida.Error.TRANSPORT ("%s", error.message);
+					throw new Yszint.Error.TRANSPORT ("%s", error.message);
 				}
 
 				return _value;
@@ -119,7 +119,7 @@ namespace Frida {
 
 			internal void abandon () {
 				if (!_ready) {
-					reject (new Frida.Error.INVALID_OPERATION ("Promise abandoned"));
+					reject (new Yszint.Error.INVALID_OPERATION ("Promise abandoned"));
 				}
 			}
 
@@ -175,9 +175,9 @@ namespace Frida {
 		public abstract bool ready { get; }
 		public abstract T? value { get; }
 		public abstract GLib.Error? error { get; }
-		public abstract async T wait_async (Cancellable? cancellable) throws Frida.Error, IOError;
+		public abstract async T wait_async (Cancellable? cancellable) throws Yszint.Error, IOError;
 		public abstract void then (owned FutureCompletionHandler<T> handler);
-		public abstract T get_result () throws Frida.Error, IOError;
+		public abstract T get_result () throws Yszint.Error, IOError;
 	}
 
 	public delegate void FutureCompletionHandler<T> (Future<T> future);

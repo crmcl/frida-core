@@ -10,21 +10,21 @@ generate_api_args = [
   frida_micro_version.to_string(),
   frida_nano_version.to_string(),
   api_version,
-  core_build_dir / 'frida-core.h',
+  core_build_dir / 'yszint-core.h',
   core_build_dir / core_gir_name,
-  core_build_dir / 'frida-core.vapi',
-  base_build_dir / 'frida-base.h',
+  core_build_dir / 'yszint-core.vapi',
+  base_build_dir / 'yszint-base.h',
   base_build_dir / base_gir_name,
-  base_build_dir / f'frida-base-@api_version@.vapi',
+  base_build_dir / f'yszint-base-@api_version@.vapi',
 ]
 
-core_api = custom_target('frida-core-api',
+core_api = custom_target('yszint-core-api',
   input: [core, base],
   output: [
-    'frida-core.h',
+    'yszint-core.h',
     core_gir_name,
-    f'frida-core-@api_version@.vapi',
-    f'frida-core-@api_version@.deps',
+    f'yszint-core-@api_version@.vapi',
+    f'yszint-core-@api_version@.deps',
   ],
   command: [
     generate_api,
@@ -46,7 +46,7 @@ gio_gir = fs.copyfile('Gio-2.0.gir', install: install_glib_girs, install_dir: gi
 
 g_ir_compiler = find_program('g-ir-compiler', required: false)
 if g_ir_compiler.found()
-  custom_target('frida-core-typelib',
+  custom_target('yszint-core-typelib',
     command: [
       g_ir_compiler,
       '--output', '@OUTPUT@',
@@ -55,16 +55,16 @@ if g_ir_compiler.found()
       '@INPUT@',
     ],
     input: core_public_gir,
-    output: f'Frida-@api_version@.typelib',
+    output: f'Yszint-@api_version@.typelib',
     depends: core,
     install: true,
     install_dir: typelibdir,
   )
 endif
 
-core_public_vapi_stamp = custom_target('frida-core-vapi-stamp',
+core_public_vapi_stamp = custom_target('yszint-core-vapi-stamp',
   input: core_public_vapi,
-  output: f'frida-core-@api_version@.vapi.stamp',
+  output: f'yszint-core-@api_version@.vapi.stamp',
   command: [
     generate_api,
     '--output=vapi-stamp',
@@ -75,7 +75,7 @@ core_public_vapi_stamp = custom_target('frida-core-vapi-stamp',
 if is_shared
   core_public_lib = core
 else
-  core_public_lib = custom_target('frida-core-library',
+  core_public_lib = custom_target('yszint-core-library',
     input: [core] + internal_libs,
     output: f'libfrida-core-@api_version@.a',
     command: [
@@ -134,7 +134,7 @@ core_public_dep = declare_dependency(kwargs: core_public_dep_kwargs)
 
 pkg = import('pkgconfig')
 pkg_kwargs = {
-  'filebase': f'frida-core-@api_version@',
+  'filebase': f'yszint-core-@api_version@',
   'name': 'Frida Core Library',
   'version': frida_version,
   'description': 'Instrumentation toolkit for developers, reverse-engineers, and security researchers',
@@ -157,4 +157,4 @@ else
 endif
 pkg.generate(kwargs: pkg_kwargs)
 
-meson.override_dependency(f'frida-core-@api_version@', core_public_dep)
+meson.override_dependency(f'yszint-core-@api_version@', core_public_dep)

@@ -1,4 +1,4 @@
-[CCode (cheader_filename = "frida-jni.h", gir_namespace = "Jni", gir_version = "1.0")]
+[CCode (cheader_filename = "yszint-jni.h", gir_namespace = "Jni", gir_version = "1.0")]
 namespace JNI {
 	public const int VERSION_1_1;
 	public const int VERSION_1_2;

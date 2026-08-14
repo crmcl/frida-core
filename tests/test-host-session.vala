@@ -1,4 +1,4 @@
-namespace Frida.HostSessionTest {
+namespace Yszint.HostSessionTest {
 	public static void add_tests () {
 		GLib.Test.add_func ("/HostSession/Service/provider-available", () => {
 			var h = new Harness ((h) => Service.provider_available.begin (h as Harness));
@@ -998,7 +998,7 @@ namespace Frida.HostSessionTest {
 		try {
 			var device_manager = new DeviceManager ();
 			var device = yield device_manager.get_device_by_type (DeviceType.LOCAL);
-			var process = Frida.Test.Process.start (Frida.Test.Labrats.path_to_executable ("sleeper"));
+			var process = Yszint.Test.Process.start (Yszint.Test.Labrats.path_to_executable ("sleeper"));
 
 			/* TODO: improve injectors to handle injection into a process that hasn't yet finished initializing */
 			Thread.usleep (50000);
@@ -1055,9 +1055,9 @@ namespace Frida.HostSessionTest {
 				var device_manager = new DeviceManager ();
 				var device = yield device_manager.get_device_by_type (DeviceType.LOCAL);
 
-				var target_path = Frida.Test.Labrats.path_to_executable ("sleeper");
+				var target_path = Yszint.Test.Labrats.path_to_executable ("sleeper");
 				var marker = "--frida-argv-probe";
-				var target = Frida.Test.Process.start (target_path, new string[] { marker });
+				var target = Yszint.Test.Process.start (target_path, new string[] { marker });
 
 				var options = new ProcessQueryOptions ();
 				options.scope = METADATA;
@@ -1196,7 +1196,7 @@ namespace Frida.HostSessionTest {
 				bool waiting = false;
 
 				ControlService control_service;
-				uint16 control_port = 27042;
+				uint16 control_port = 5233;
 				while (true) {
 					var ep = new EndpointParameters ("127.0.0.1", control_port);
 					control_service = new ControlService (ep);
@@ -1218,7 +1218,7 @@ namespace Frida.HostSessionTest {
 				var device_manager = new DeviceManager ();
 				var device = yield device_manager.add_remote_device ("127.0.0.1:%u".printf (proxy.proxy_port));
 
-				var process = Frida.Test.Process.create (Frida.Test.Labrats.path_to_executable ("sleeper"));
+				var process = Yszint.Test.Process.create (Yszint.Test.Labrats.path_to_executable ("sleeper"));
 
 				var options = new SessionOptions ();
 				options.persist_timeout = 5;
@@ -1492,7 +1492,7 @@ namespace Frida.HostSessionTest {
 
 			try {
 				ControlService control_service;
-				uint16 control_port = 27042;
+				uint16 control_port = 5233;
 				while (true) {
 					var ep = new EndpointParameters ("127.0.0.1", control_port);
 					control_service = new ControlService (ep);
@@ -1527,7 +1527,7 @@ namespace Frida.HostSessionTest {
 		private async void measure_latency (Harness h, Device device, Strategy strategy) throws GLib.Error {
 			h.disable_timeout ();
 
-			var process = Frida.Test.Process.create (Frida.Test.Labrats.path_to_executable ("sleeper"));
+			var process = Yszint.Test.Process.create (Yszint.Test.Labrats.path_to_executable ("sleeper"));
 
 			var session = yield device.attach (process.id);
 
@@ -1625,9 +1625,9 @@ namespace Frida.HostSessionTest {
 
 		private static async void spawn (Harness h) {
 			if (!GLib.Test.slow () && (
-						Frida.Test.os () == Frida.Test.OS.ANDROID ||
-						Frida.Test.os_arch_suffix () == "-linux-armbe8" ||
-						Frida.Test.os_arch_suffix () == "-linux-arm64be"
+						Yszint.Test.os () == Yszint.Test.OS.ANDROID ||
+						Yszint.Test.os_arch_suffix () == "-linux-armbe8" ||
+						Yszint.Test.os_arch_suffix () == "-linux-arm64be"
 					)) {
 				stdout.printf ("<skipping, run in slow mode> ");
 				h.done ();
@@ -1663,7 +1663,7 @@ namespace Frida.HostSessionTest {
 
 				var options = HostSpawnOptions ();
 				options.stdio = PIPE;
-				pid = yield host_session.spawn (Frida.Test.Labrats.path_to_executable ("sleeper"), options, cancellable);
+				pid = yield host_session.spawn (Yszint.Test.Labrats.path_to_executable ("sleeper"), options, cancellable);
 
 				var session_id = yield host_session.attach (pid, make_parameters_dict (), cancellable);
 				var session = yield prov.link_agent_session (host_session, session_id, h, cancellable);
@@ -1722,19 +1722,19 @@ namespace Frida.HostSessionTest {
 		}
 
 		private static async void fork (Harness h) {
-			yield Unix.run_fork_scenario (h, Frida.Test.Labrats.path_to_executable ("forker"));
+			yield Unix.run_fork_scenario (h, Yszint.Test.Labrats.path_to_executable ("forker"));
 		}
 
 		private static async void fork_plus_exec (Harness h, string method) {
-			yield Unix.run_fork_plus_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), method);
+			yield Unix.run_fork_plus_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), method);
 		}
 
 		private static async void bad_exec (Harness h) {
-			yield Unix.run_bad_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "execv");
+			yield Unix.run_bad_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "execv");
 		}
 
 		private static async void bad_then_good_exec (Harness h) {
-			yield Unix.run_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "spawn-bad-then-good-path", "execv");
+			yield Unix.run_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "spawn-bad-then-good-path", "execv");
 		}
 
 		namespace Manual {
@@ -1823,7 +1823,7 @@ namespace Frida.HostSessionTest {
 
 			assert_true (prov.name == "Local System");
 
-			if (Frida.Test.os () == Frida.Test.OS.MACOS) {
+			if (Yszint.Test.os () == Yszint.Test.OS.MACOS) {
 				Variant? icon = prov.icon;
 				assert_nonnull (icon);
 				var dict = new VariantDict (icon);
@@ -1867,7 +1867,7 @@ namespace Frida.HostSessionTest {
 		}
 
 		private static async void spawn_application (Harness h) {
-			if (Frida.Test.os () != Frida.Test.OS.MACOS) {
+			if (Yszint.Test.os () != Yszint.Test.OS.MACOS) {
 				stdout.printf ("<skipping, only on macOS> ");
 				h.done ();
 				return;
@@ -1926,7 +1926,7 @@ namespace Frida.HostSessionTest {
 
 				var options = HostSpawnOptions ();
 				options.stdio = PIPE;
-				pid = yield host_session.spawn (Frida.Test.Labrats.path_to_file (target_name), options, cancellable);
+				pid = yield host_session.spawn (Yszint.Test.Labrats.path_to_file (target_name), options, cancellable);
 
 				var session_id = yield host_session.attach (pid, make_parameters_dict (), cancellable);
 				var session = yield prov.link_agent_session (host_session, session_id, h, cancellable);
@@ -2047,7 +2047,7 @@ namespace Frida.HostSessionTest {
 
 				var options = HostSpawnOptions ();
 				options.stdio = PIPE;
-				pid = yield host_session.spawn (Frida.Test.Labrats.path_to_file (target_name), options, cancellable);
+				pid = yield host_session.spawn (Yszint.Test.Labrats.path_to_file (target_name), options, cancellable);
 
 				yield host_session.resume (pid, cancellable);
 
@@ -2072,7 +2072,7 @@ namespace Frida.HostSessionTest {
 		}
 
 		private static async void own_memory_ranges_should_be_cloaked (Harness h) {
-			if (Frida.Test.os () != Frida.Test.OS.MACOS || Frida.Test.cpu () != Frida.Test.CPU.X86_64) {
+			if (Yszint.Test.os () != Yszint.Test.OS.MACOS || Yszint.Test.cpu () != Yszint.Test.CPU.X86_64) {
 				stdout.printf ("<skipping, test only available on macOS/x86_64 for now> ");
 				h.done ();
 				return;
@@ -2081,7 +2081,7 @@ namespace Frida.HostSessionTest {
 			try {
 				var device_manager = new DeviceManager ();
 				var device = yield device_manager.get_device_by_type (DeviceType.LOCAL);
-				var process = Frida.Test.Process.start (Frida.Test.Labrats.path_to_executable ("sleeper"));
+				var process = Yszint.Test.Process.start (Yszint.Test.Labrats.path_to_executable ("sleeper"));
 
 				/* TODO: improve injector to handle injection into a process that hasn't yet finished initializing */
 				Thread.usleep (50000);
@@ -2212,7 +2212,7 @@ namespace Frida.HostSessionTest {
 				try {
 					var device_manager = new DeviceManager ();
 					var device = yield device_manager.get_device_by_type (DeviceType.LOCAL);
-					var process = Frida.Test.Process.start (Frida.Test.Labrats.path_to_executable ("sleeper"));
+					var process = Yszint.Test.Process.start (Yszint.Test.Labrats.path_to_executable ("sleeper"));
 
 					/* TODO: improve injector to handle injection into a process that hasn't yet finished initializing */
 					Thread.usleep (50000);
@@ -2256,7 +2256,7 @@ namespace Frida.HostSessionTest {
 						waiting = false;
 					}
 					assert_true (received_message == "{\"type\":\"send\",\"payload\":\"dispose\"}");
-					assert_true (detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+					assert_true (detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 					h.done ();
 				} catch (GLib.Error e) {
@@ -2270,8 +2270,8 @@ namespace Frida.HostSessionTest {
 				try {
 					var device_manager = new DeviceManager ();
 					var device = yield device_manager.get_device_by_type (DeviceType.LOCAL);
-					var process = Frida.Test.Process.create (
-						Frida.Test.Labrats.path_to_executable ("exception-catcher"));
+					var process = Yszint.Test.Process.create (
+						Yszint.Test.Labrats.path_to_executable ("exception-catcher"));
 
 					/*
 					 * TODO: Improve injector to handle injection into a process that hasn't yet finished initializing.
@@ -2334,7 +2334,7 @@ namespace Frida.HostSessionTest {
 						waiting = false;
 					}
 					assert_true (received_message == "{\"type\":\"send\",\"payload\":\"exit(0)\"}");
-					assert_true (detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+					assert_true (detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 					h.done ();
 				} catch (GLib.Error e) {
@@ -2346,8 +2346,8 @@ namespace Frida.HostSessionTest {
 				try {
 					var device_manager = new DeviceManager ();
 					var device = yield device_manager.get_device_by_type (DeviceType.LOCAL);
-					var process = Frida.Test.Process.create (
-						Frida.Test.Labrats.path_to_executable ("exception-catcher"));
+					var process = Yszint.Test.Process.create (
+						Yszint.Test.Labrats.path_to_executable ("exception-catcher"));
 
 					/*
 					 * TODO: Improve injector to handle injection into a process that hasn't yet finished initializing.
@@ -2415,7 +2415,7 @@ namespace Frida.HostSessionTest {
 						waiting = false;
 					}
 					assert_true (received_message == "{\"type\":\"send\",\"payload\":\"exit(0)\"}");
-					assert_true (detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+					assert_true (detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 					h.done ();
 				} catch (GLib.Error e) {
@@ -2425,44 +2425,44 @@ namespace Frida.HostSessionTest {
 		}
 
 		private static async void fork_native (Harness h) {
-			yield Unix.run_fork_scenario (h, Frida.Test.Labrats.path_to_file (target_name_of_native ("forker")));
+			yield Unix.run_fork_scenario (h, Yszint.Test.Labrats.path_to_file (target_name_of_native ("forker")));
 		}
 
 		private static async void fork_other (Harness h) {
-			yield Unix.run_fork_scenario (h, Frida.Test.Labrats.path_to_file (target_name_of_other ("forker")));
+			yield Unix.run_fork_scenario (h, Yszint.Test.Labrats.path_to_file (target_name_of_other ("forker")));
 		}
 
 		private static async void fork_plus_exec (Harness h, string method) {
-			yield Unix.run_fork_plus_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), method);
+			yield Unix.run_fork_plus_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), method);
 		}
 
 		private static async void bad_exec (Harness h) {
-			yield Unix.run_bad_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "execv");
+			yield Unix.run_bad_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "execv");
 		}
 
 		private static async void bad_then_good_exec (Harness h) {
-			yield Unix.run_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "spawn-bad-then-good-path", "execv");
+			yield Unix.run_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "spawn-bad-then-good-path", "execv");
 		}
 
 		private static async void posix_spawn (Harness h) {
-			yield Unix.run_posix_spawn_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"));
+			yield Unix.run_posix_spawn_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"));
 		}
 
 		private static async void posix_spawn_plus_setexec (Harness h) {
-			yield Unix.run_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "spawn", "posix_spawn+setexec");
+			yield Unix.run_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "spawn", "posix_spawn+setexec");
 		}
 
 		private static string target_name_of_native (string name) {
 			string suffix;
-			switch (Frida.Test.os ())
+			switch (Yszint.Test.os ())
 			{
-				case Frida.Test.OS.MACOS:
-					if (Frida.Test.cpu () == ARM_64)
+				case Yszint.Test.OS.MACOS:
+					if (Yszint.Test.cpu () == ARM_64)
 						suffix = (Gum.query_ptrauth_support () == SUPPORTED) ? "macos-arm64e" : "macos";
 					else
 						suffix = "macos";
 					break;
-				case Frida.Test.OS.TVOS:
+				case Yszint.Test.OS.TVOS:
 					suffix = "tvos";
 					break;
 				default:
@@ -2475,8 +2475,8 @@ namespace Frida.HostSessionTest {
 
 		private static string target_name_of_other (string name) {
 			string suffix;
-			if (Frida.Test.os () == Frida.Test.OS.MACOS) {
-				if (Frida.Test.cpu () == ARM_64)
+			if (Yszint.Test.os () == Yszint.Test.OS.MACOS) {
+				if (Yszint.Test.cpu () == ARM_64)
 					suffix = (Gum.query_ptrauth_support () == SUPPORTED) ? "macos" : "macos-arm64e";
 				else
 					suffix = "macos32";
@@ -2715,7 +2715,7 @@ namespace Frida.HostSessionTest {
 
 				var options = HostSpawnOptions ();
 				options.stdio = PIPE;
-				pid = yield host_session.spawn (Frida.Test.Labrats.path_to_executable ("sleeper"), options, cancellable);
+				pid = yield host_session.spawn (Yszint.Test.Labrats.path_to_executable ("sleeper"), options, cancellable);
 
 				var session_id = yield host_session.attach (pid, make_parameters_dict (), cancellable);
 				var session = yield prov.link_agent_session (host_session, session_id, h, cancellable);
@@ -2774,19 +2774,19 @@ namespace Frida.HostSessionTest {
 		}
 
 		private static async void fork (Harness h) {
-			yield Unix.run_fork_scenario (h, Frida.Test.Labrats.path_to_executable ("forker"));
+			yield Unix.run_fork_scenario (h, Yszint.Test.Labrats.path_to_executable ("forker"));
 		}
 
 		private static async void fork_plus_exec (Harness h, string method) {
-			yield Unix.run_fork_plus_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), method);
+			yield Unix.run_fork_plus_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), method);
 		}
 
 		private static async void bad_exec (Harness h) {
-			yield Unix.run_bad_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "execv");
+			yield Unix.run_bad_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "execv");
 		}
 
 		private static async void bad_then_good_exec (Harness h) {
-			yield Unix.run_exec_scenario (h, Frida.Test.Labrats.path_to_executable ("spawner"), "spawn-bad-then-good-path", "execv");
+			yield Unix.run_exec_scenario (h, Yszint.Test.Labrats.path_to_executable ("spawner"), "spawn-bad-then-good-path", "execv");
 		}
 
 	}
@@ -2913,14 +2913,14 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (parent_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (parent_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				while (child_detach_reason == null) {
 					waiting = true;
 					yield;
 					waiting = false;
 				}
-				assert_true (child_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (child_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				yield h.process_events ();
 				assert_true (parent_messages.size == 1);
@@ -3014,7 +3014,7 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (child_pre_exec_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_REPLACED");
+				assert_true (child_pre_exec_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_REPLACED");
 
 				while (the_child == null) {
 					waiting = true;
@@ -3068,14 +3068,14 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (child_post_exec_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (child_post_exec_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				while (parent_detach_reason == null) {
 					waiting = true;
 					yield;
 					waiting = false;
 				}
-				assert_true (parent_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (parent_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				yield h.process_events ();
 				assert_true (child_messages.size == 1);
@@ -3142,7 +3142,7 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (pre_exec_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_REPLACED");
+				assert_true (pre_exec_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_REPLACED");
 
 				while (the_child == null) {
 					waiting = true;
@@ -3197,7 +3197,7 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (post_exec_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (post_exec_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				yield h.process_events ();
 				assert_true (messages.size == 1);
@@ -3259,7 +3259,7 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				yield device_manager.close ();
 
@@ -3375,14 +3375,14 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (child_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (child_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				while (parent_detach_reason == null) {
 					waiting = true;
 					yield;
 					waiting = false;
 				}
-				assert_true (parent_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (parent_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				yield h.process_events ();
 				assert_true (child_messages.size == 1);
@@ -3472,7 +3472,7 @@ namespace Frida.HostSessionTest {
 
 				var options = HostSpawnOptions ();
 				options.stdio = PIPE;
-				pid = yield host_session.spawn (Frida.Test.Labrats.path_to_executable ("sleeper"), options, cancellable);
+				pid = yield host_session.spawn (Yszint.Test.Labrats.path_to_executable ("sleeper"), options, cancellable);
 
 				var session_id = yield host_session.attach (pid, make_parameters_dict (), cancellable);
 				var session = yield prov.link_agent_session (host_session, session_id, h, cancellable);
@@ -3537,7 +3537,7 @@ namespace Frida.HostSessionTest {
 				return;
 			}
 
-			var target_path = Frida.Test.Labrats.path_to_executable ("spawner");
+			var target_path = Yszint.Test.Labrats.path_to_executable ("spawner");
 			var method = "CreateProcess";
 
 			try {
@@ -3642,14 +3642,14 @@ namespace Frida.HostSessionTest {
 					yield;
 					waiting = false;
 				}
-				assert_true (child_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (child_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				while (parent_detach_reason == null) {
 					waiting = true;
 					yield;
 					waiting = false;
 				}
-				assert_true (parent_detach_reason == "FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED");
+				assert_true (parent_detach_reason == "YSZINT_SESSION_DETACH_REASON_PROCESS_TERMINATED");
 
 				yield h.process_events ();
 				assert_true (child_messages.size == 1);
@@ -3733,7 +3733,7 @@ namespace Frida.HostSessionTest {
 			try {
 				Cancellable? cancellable = null;
 
-				stdout.printf ("connecting to frida-server\n");
+				stdout.printf ("connecting to yszint-server\n");
 				var host_session = yield prov.create (new NullHostSessionHub (), null, cancellable);
 				stdout.printf ("enumerating processes\n");
 				var processes = yield host_session.enumerate_processes (make_parameters_dict (), cancellable);
@@ -4181,7 +4181,7 @@ namespace Frida.HostSessionTest {
 				""";
 
 				try {
-					var plist = new Frida.Fruity.Plist.from_xml (xml);
+					var plist = new Yszint.Fruity.Plist.from_xml (xml);
 					assert_true (plist.size == 3);
 					assert_true (plist.get_integer ("DeviceID") == 2);
 					assert_true (plist.get_string ("MessageType") == "Attached");
@@ -4207,24 +4207,24 @@ namespace Frida.HostSessionTest {
 					assert_true (extra_strings.length == 2);
 					assert_true (extra_strings.get_string (0) == "A");
 					assert_true (extra_strings.get_string (1) == "B");
-				} catch (Frida.Fruity.PlistError e) {
+				} catch (Yszint.Fruity.PlistError e) {
 					printerr ("%s\n", e.message);
 					assert_not_reached ();
 				}
 			}
 
 			private static void to_xml_yields_complete_document () {
-				var plist = new Frida.Fruity.Plist ();
+				var plist = new Yszint.Fruity.Plist ();
 				plist.set_string ("MessageType", "Detached");
 				plist.set_integer ("DeviceID", 2);
 
-				var properties = new Frida.Fruity.PlistDict ();
+				var properties = new Yszint.Fruity.PlistDict ();
 				properties.set_string ("ConnectionType", "USB");
 				properties.set_integer ("DeviceID", 2);
 				properties.set_boolean ("ExtraBoolTrue", true);
 				properties.set_boolean ("ExtraBoolFalse", false);
 				properties.set_bytes ("ExtraData", new Bytes ({ 0x01, 0x02, 0x03 }));
-				var extra_strings = new Frida.Fruity.PlistArray ();
+				var extra_strings = new Yszint.Fruity.PlistArray ();
 				extra_strings.add_string ("A");
 				extra_strings.add_string ("B");
 				properties.set_array ("ExtraStrings", extra_strings);
@@ -4265,13 +4265,13 @@ namespace Frida.HostSessionTest {
 
 #if DARWIN
 			private static void output_matches_apple_implementation () {
-				var request = new Frida.Fruity.Plist ();
+				var request = new Yszint.Fruity.Plist ();
 				request.set_string ("Command", "Lookup");
 
-				var options = new Frida.Fruity.PlistDict ();
+				var options = new Yszint.Fruity.PlistDict ();
 				request.set_dict ("ClientOptions", options);
 
-				var attributes = new Frida.Fruity.PlistArray ();
+				var attributes = new Yszint.Fruity.PlistArray ();
 				options.set_array ("ReturnAttributes", attributes);
 				attributes.add_string ("ApplicationType");
 				attributes.add_string ("IsAppClip");
@@ -4285,7 +4285,7 @@ namespace Frida.HostSessionTest {
 				attributes.add_string ("GroupContainers");
 				attributes.add_string ("Entitlements");
 
-				var ids = new Frida.Fruity.PlistArray ();
+				var ids = new Yszint.Fruity.PlistArray ();
 				options.set_array ("BundleIDs", ids);
 				ids.add_string ("UUU");
 
@@ -4386,14 +4386,14 @@ namespace Frida.HostSessionTest {
 
 			string device_serial = "<device-serial>";
 			string debuggable_app = "<app-id>";
-			string gadget_path = "/path/to/frida-gadget-arm64.so";
+			string gadget_path = "/path/to/yszint-gadget-arm64.so";
 			Cancellable? cancellable = null;
 
 			try {
 				var gadget_file = File.new_for_path (gadget_path);
 				InputStream gadget = yield gadget_file.read_async (Priority.DEFAULT, cancellable);
 
-				var details = yield Frida.Droidy.Injector.inject (gadget, debuggable_app, device_serial, cancellable);
+				var details = yield Yszint.Droidy.Injector.inject (gadget, debuggable_app, device_serial, cancellable);
 
 				printerr ("inject() => %p\n", details);
 			} catch (GLib.Error e) {
@@ -4421,14 +4421,14 @@ namespace Frida.HostSessionTest {
 
 				try {
 					uint16 port = 63988;
-					unowned string? port_override = Environment.get_variable ("FRIDA_VZ_STUB_PORT");
+					unowned string? port_override = Environment.get_variable ("YSZINT_VZ_STUB_PORT");
 					if (port_override != null)
 						port = (uint16) uint.parse (port_override);
 
 					var connectable = NetworkAddress.parse ("127.0.0.1", port);
 					var connection = yield new SocketClient ().connect_async (connectable);
 
-					var gdb = yield Frida.Barebone.VzStubClient.open (connection);
+					var gdb = yield Yszint.Barebone.VzStubClient.open (connection);
 
 					printerr ("arch=%s pointer_size=%u\n", gdb.arch.to_nick (), gdb.pointer_size);
 					assert_true (gdb.arch == GDB.TargetArch.ARM64);
@@ -4478,7 +4478,7 @@ namespace Frida.HostSessionTest {
 
 			private static async void inject (Harness h) {
 				if (!GLib.Test.slow ()) {
-					stdout.printf ("<skipping, run in slow mode with FRIDA_BAREBONE_CONFIG set> ");
+					stdout.printf ("<skipping, run in slow mode with YSZINT_BAREBONE_CONFIG set> ");
 					h.done ();
 					return;
 				}
@@ -4565,7 +4565,7 @@ namespace Frida.HostSessionTest {
 	}
 #endif
 
-	public sealed class Harness : Frida.Test.AsyncHarness, AgentMessageSink {
+	public sealed class Harness : Yszint.Test.AsyncHarness, AgentMessageSink {
 		public signal void message_from_script (AgentScriptId script_id, string message, Bytes? data);
 
 		public HostSessionService service {
@@ -4577,11 +4577,11 @@ namespace Frida.HostSessionTest {
 
 		private Gee.ArrayList<HostSessionProvider> available_providers = new Gee.ArrayList<HostSessionProvider> ();
 
-		public Harness (owned Frida.Test.AsyncHarness.TestSequenceFunc func) {
+		public Harness (owned Yszint.Test.AsyncHarness.TestSequenceFunc func) {
 			base ((owned) func);
 		}
 
-		public Harness.without_timeout (owned Frida.Test.AsyncHarness.TestSequenceFunc func) {
+		public Harness.without_timeout (owned Yszint.Test.AsyncHarness.TestSequenceFunc func) {
 			base ((owned) func);
 			timeout = 0;
 		}

@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class FruityHostSessionBackend : Object, HostSessionBackend {
 		private Fruity.DeviceMonitor device_monitor = new Fruity.DeviceMonitor ();
 		private Gee.Map<Fruity.Device, FruityHostSessionProvider> providers =
@@ -73,7 +73,7 @@ namespace Frida {
 		private static Variant _network_icon;
 
 		static construct {
-			_network_icon = make_provider_icon (Frida.Data.Icons.get_fruity_network_png_blob ().data);
+			_network_icon = make_provider_icon (Yszint.Data.Icons.get_fruity_network_png_blob ().data);
 		}
 
 		public FruityHostSessionProvider (Fruity.Device device) {
@@ -219,7 +219,7 @@ namespace Frida {
 		private Cancellable io_cancellable = new Cancellable ();
 
 		private const double MIN_SERVER_CHECK_INTERVAL = 5.0;
-		private const string GADGET_APP_ID = "re.frida.Gadget";
+		private const string GADGET_APP_ID = "re.yszint.Gadget";
 		private const string DEBUGSERVER_ENDPOINT_17PLUS = "com.apple.internal.dt.remote.debugproxy";
 		private const string DEBUGSERVER_ENDPOINT_14PLUS = "com.apple.debugserver.DVTSecureSocketProxy";
 		private const string DEBUGSERVER_ENDPOINT_LEGACY = "com.apple.debugserver?tls=handshake-only";
@@ -852,7 +852,7 @@ namespace Frida {
 			if (gadget_value != null) {
 				if (!gadget_value.is_of_type (VariantType.STRING)) {
 					throw new Error.INVALID_ARGUMENT ("The 'gadget' option must be a string pointing at the " +
-						"frida-gadget.dylib to use");
+						"yszint-gadget.dylib to use");
 				}
 				gadget_path = gadget_value.get_string ();
 			}
@@ -1345,7 +1345,7 @@ namespace Frida {
 				}
 
 				if (connection.closed)
-					throw new Error.SERVER_NOT_RUNNING ("Unable to connect to remote frida-server");
+					throw new Error.SERVER_NOT_RUNNING ("Unable to connect to remote yszint-server");
 
 				var server = new RemoteServer (flavor, session, connection, channel, device, transport_broker);
 				attach_remote_server (server);
@@ -1368,9 +1368,9 @@ namespace Frida {
 					if (e is Error) {
 						api_error = e;
 					} else if (connection != null) {
-						api_error = new Error.PROTOCOL ("Incompatible frida-server version");
+						api_error = new Error.PROTOCOL ("Incompatible yszint-server version");
 					} else {
-						api_error = new Error.SERVER_NOT_RUNNING ("Unable to connect to remote frida-server: %s",
+						api_error = new Error.SERVER_NOT_RUNNING ("Unable to connect to remote yszint-server: %s",
 							e.message);
 					}
 
@@ -1585,7 +1585,7 @@ namespace Frida {
 			}
 
 			private async void handle_exception (GDB.Exception exception) throws Error, IOError {
-				var e = (Frida.LLDB.Exception) exception;
+				var e = (Yszint.LLDB.Exception) exception;
 
 				var sig = (LLDB.Signal) e.signum;
 				var medata = e.medata;

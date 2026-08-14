@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class WindowsHostSessionBackend : LocalHostSessionBackend {
 		protected override LocalHostSessionProvider make_provider () {
 			return new WindowsHostSessionProvider ();
@@ -48,22 +48,22 @@ namespace Frida {
 
 #if HAVE_EMBEDDED_ASSETS
 			agent = new AgentDescriptor (PathTemplate ("<arch>\\frida-agent.dll"),
-				new Bytes.static (Frida.Data.Agent.get_frida_agent_arm64_dll_blob ().data),
-				new Bytes.static (Frida.Data.Agent.get_frida_agent_x86_64_dll_blob ().data),
-				new Bytes.static (Frida.Data.Agent.get_frida_agent_x86_dll_blob ().data),
+				new Bytes.static (Yszint.Data.Agent.get_yszint_agent_arm64_dll_blob ().data),
+				new Bytes.static (Yszint.Data.Agent.get_yszint_agent_x86_64_dll_blob ().data),
+				new Bytes.static (Yszint.Data.Agent.get_yszint_agent_x86_dll_blob ().data),
 				new AgentResource[] {
 					new AgentResource ("arm64\\dbghelp.dll",
-						new Bytes.static (Frida.Data.Agent.get_dbghelp_arm64_dll_blob ().data), tempdir),
+						new Bytes.static (Yszint.Data.Agent.get_dbghelp_arm64_dll_blob ().data), tempdir),
 					new AgentResource ("arm64\\symsrv.dll",
-						new Bytes.static (Frida.Data.Agent.get_symsrv_arm64_dll_blob ().data), tempdir),
+						new Bytes.static (Yszint.Data.Agent.get_symsrv_arm64_dll_blob ().data), tempdir),
 					new AgentResource ("x86_64\\dbghelp.dll",
-						new Bytes.static (Frida.Data.Agent.get_dbghelp_x86_64_dll_blob ().data), tempdir),
+						new Bytes.static (Yszint.Data.Agent.get_dbghelp_x86_64_dll_blob ().data), tempdir),
 					new AgentResource ("x86_64\\symsrv.dll",
-						new Bytes.static (Frida.Data.Agent.get_symsrv_x86_64_dll_blob ().data), tempdir),
+						new Bytes.static (Yszint.Data.Agent.get_symsrv_x86_64_dll_blob ().data), tempdir),
 					new AgentResource ("x86\\dbghelp.dll",
-						new Bytes.static (Frida.Data.Agent.get_dbghelp_x86_dll_blob ().data), tempdir),
+						new Bytes.static (Yszint.Data.Agent.get_dbghelp_x86_dll_blob ().data), tempdir),
 					new AgentResource ("x86\\symsrv.dll",
-						new Bytes.static (Frida.Data.Agent.get_symsrv_x86_dll_blob ().data), tempdir),
+						new Bytes.static (Yszint.Data.Agent.get_symsrv_x86_dll_blob ().data), tempdir),
 				},
 				tempdir
 			);
@@ -72,11 +72,11 @@ namespace Frida {
 
 #if !HAVE_EMBEDDED_ASSETS
 		private static PathTemplate installed_agent_path_template () {
-			return PathTemplate (Frida.agent_path);
+			return PathTemplate (Yszint.agent_path);
 		}
 
 		private static string[] installed_agent_dependencies () {
-			string lib_root = Path.get_dirname (Path.get_dirname (Frida.agent_path));
+			string lib_root = Path.get_dirname (Path.get_dirname (Yszint.agent_path));
 			string[] deps = {};
 			foreach (unowned string arch in new string[] { "arm64", "x86_64", "x86" }) {
 				foreach (unowned string name in new string[] { "dbghelp.dll", "symsrv.dll" }) {
@@ -252,11 +252,11 @@ namespace Frida {
 
 			var winjector = injector as Winjector;
 #if HAVE_EMBEDDED_ASSETS
-			var id = yield winjector.inject_library_resource (pid, agent, "frida_agent_main",
+			var id = yield winjector.inject_library_resource (pid, agent, "yszint_agent_main",
 				make_agent_parameters (pid, t.remote_address, options), cancellable);
 #else
 			var id = yield winjector.inject_library_file_with_template (pid,
-				installed_agent_path_template (), "frida_agent_main",
+				installed_agent_path_template (), "yszint_agent_main",
 				make_agent_parameters (pid, t.remote_address, options),
 				installed_agent_dependencies (), cancellable);
 #endif

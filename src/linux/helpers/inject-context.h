@@ -1,5 +1,5 @@
-#ifndef __FRIDA_INJECT_CONTEXT_H__
-#define __FRIDA_INJECT_CONTEXT_H__
+#ifndef __YSZINT_INJECT_CONTEXT_H__
+#define __YSZINT_INJECT_CONTEXT_H__
 
 #ifdef NOLIBC
 # ifdef __ANDROID__
@@ -19,28 +19,28 @@ struct sockaddr;
 # include <sys/socket.h>
 #endif
 
-typedef size_t FridaBootstrapStatus;
-typedef struct _FridaBootstrapContext FridaBootstrapContext;
-typedef struct _FridaLoaderContext FridaLoaderContext;
-typedef struct _FridaLibcApi FridaLibcApi;
-typedef uint8_t FridaMessageType;
-typedef struct _FridaHelloMessage FridaHelloMessage;
-typedef struct _FridaByeMessage FridaByeMessage;
-typedef int FridaRtldFlavor;
+typedef size_t YszintBootstrapStatus;
+typedef struct _YszintBootstrapContext YszintBootstrapContext;
+typedef struct _YszintLoaderContext YszintLoaderContext;
+typedef struct _YszintLibcApi YszintLibcApi;
+typedef uint8_t YszintMessageType;
+typedef struct _YszintHelloMessage YszintHelloMessage;
+typedef struct _YszintByeMessage YszintByeMessage;
+typedef int YszintRtldFlavor;
 
-enum _FridaBootstrapStatus
+enum _YszintBootstrapStatus
 {
-  FRIDA_BOOTSTRAP_ALLOCATION_SUCCESS,
-  FRIDA_BOOTSTRAP_ALLOCATION_ERROR,
+  YSZINT_BOOTSTRAP_ALLOCATION_SUCCESS,
+  YSZINT_BOOTSTRAP_ALLOCATION_ERROR,
 
-  FRIDA_BOOTSTRAP_SUCCESS,
-  FRIDA_BOOTSTRAP_AUXV_NOT_FOUND,
-  FRIDA_BOOTSTRAP_TOO_EARLY,
-  FRIDA_BOOTSTRAP_LIBC_LOAD_ERROR,
-  FRIDA_BOOTSTRAP_LIBC_UNSUPPORTED,
+  YSZINT_BOOTSTRAP_SUCCESS,
+  YSZINT_BOOTSTRAP_AUXV_NOT_FOUND,
+  YSZINT_BOOTSTRAP_TOO_EARLY,
+  YSZINT_BOOTSTRAP_LIBC_LOAD_ERROR,
+  YSZINT_BOOTSTRAP_LIBC_UNSUPPORTED,
 };
 
-struct _FridaBootstrapContext
+struct _YszintBootstrapContext
 {
   void * allocation_base;
   size_t allocation_size;
@@ -48,28 +48,28 @@ struct _FridaBootstrapContext
   size_t page_size;
   const char * fallback_ld;
   const char * fallback_libc;
-  FridaRtldFlavor rtld_flavor;
+  YszintRtldFlavor rtld_flavor;
   void * rtld_base;
   void * r_brk;
   int enable_ctrlfds;
   int ctrlfds[2];
-  FridaLibcApi * libc;
+  YszintLibcApi * libc;
 };
 
-struct _FridaLoaderContext
+struct _YszintLoaderContext
 {
   int ctrlfds[2];
   const char * agent_entrypoint;
   const char * agent_data;
   const char * fallback_address;
-  FridaLibcApi * libc;
+  YszintLibcApi * libc;
 
   pthread_t worker;
   void * agent_handle;
   void (* agent_entrypoint_impl) (const char * data, int * unload_policy, void * injector_state);
 };
 
-struct _FridaLibcApi
+struct _YszintLibcApi
 {
   int (* printf) (const char * format, ...);
   int (* sprintf) (char * str, const char * format, ...);
@@ -94,34 +94,34 @@ struct _FridaLibcApi
   char * (* dlerror) (void);
 };
 
-enum _FridaMessageType
+enum _YszintMessageType
 {
-  FRIDA_MESSAGE_HELLO,
-  FRIDA_MESSAGE_READY,
-  FRIDA_MESSAGE_ACK,
-  FRIDA_MESSAGE_BYE,
-  FRIDA_MESSAGE_ERROR_DLOPEN,
-  FRIDA_MESSAGE_ERROR_DLSYM,
+  YSZINT_MESSAGE_HELLO,
+  YSZINT_MESSAGE_READY,
+  YSZINT_MESSAGE_ACK,
+  YSZINT_MESSAGE_BYE,
+  YSZINT_MESSAGE_ERROR_DLOPEN,
+  YSZINT_MESSAGE_ERROR_DLSYM,
 };
 
-struct _FridaHelloMessage
+struct _YszintHelloMessage
 {
   pid_t thread_id;
 };
 
-struct _FridaByeMessage
+struct _YszintByeMessage
 {
   int unload_policy;
 };
 
-enum _FridaRtldFlavor
+enum _YszintRtldFlavor
 {
-  FRIDA_RTLD_UNKNOWN,
-  FRIDA_RTLD_NONE,
-  FRIDA_RTLD_GLIBC,
-  FRIDA_RTLD_UCLIBC,
-  FRIDA_RTLD_MUSL,
-  FRIDA_RTLD_ANDROID,
+  YSZINT_RTLD_UNKNOWN,
+  YSZINT_RTLD_NONE,
+  YSZINT_RTLD_GLIBC,
+  YSZINT_RTLD_UCLIBC,
+  YSZINT_RTLD_MUSL,
+  YSZINT_RTLD_ANDROID,
 };
 
 #endif

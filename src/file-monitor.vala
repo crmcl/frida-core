@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	/**
 	 * Watches a filesystem path and reports changes to it.
 	 */

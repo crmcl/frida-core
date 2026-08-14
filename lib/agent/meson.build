@@ -26,24 +26,24 @@ if build_agent
     extra_vala_args += '--pkg=posix'
   endif
   if host_os_family == 'darwin'
-    extra_vala_args += '--pkg=frida-gum-darwin-1.0'
+    extra_vala_args += '--pkg=yszint-gum-darwin-1.0'
   endif
 
   if host_os_family == 'windows'
     if host_toolchain != 'microsoft'
-      symfile = (host_arch == 'x86') ? 'frida-agent-x86.symbols' : 'frida-agent.symbols'
+      symfile = (host_arch == 'x86') ? 'yszint-agent-x86.symbols' : 'yszint-agent.symbols'
       extra_link_args += '-Wl,--retain-symbols-file,' + meson.current_source_dir() / symfile
       extra_link_depends += symfile
     endif
   elif host_os_family == 'darwin'
-    extra_link_args += '-Wl,-exported_symbol,_frida_agent_main'
+    extra_link_args += '-Wl,-exported_symbol,_yszint_agent_main'
   else
     if libc == 'glibc'
-      symscript = 'frida-agent-glibc.version'
+      symscript = 'yszint-agent-glibc.version'
     elif host_os == 'android'
-      symscript = 'frida-agent-android.version'
+      symscript = 'yszint-agent-android.version'
     else
-      symscript = 'frida-agent.version'
+      symscript = 'yszint-agent.version'
     endif
     extra_link_args += '-Wl,--version-script,' + meson.current_source_dir() / symscript
     extra_link_depends += symscript
@@ -54,25 +54,25 @@ if build_agent
     extra_link_args += '-Wl,-Bsymbolic'
   endif
 
-  raw_agent = shared_library('frida-agent-raw', agent_sources,
+  raw_agent = shared_library('yszint-agent-raw', agent_sources,
     name_prefix: 'lib',
     c_args: frida_component_cflags,
-    vala_header: 'frida-agent.h',
+    vala_header: 'yszint-agent.h',
     vala_args: [base_vala_args, payload_vala_args, extra_vala_args],
     link_args: extra_link_args,
     link_depends: extra_link_depends,
-    vs_module_defs: 'frida-agent.def',
+    vs_module_defs: 'yszint-agent.def',
     override_options: ['b_asneeded=true'],
     dependencies: [gio_dep, gee_dep, gum_dep, gumjs_dep, base_dep, pipe_dep, tls_provider_dep, payload_dep],
   )
 
-  operations = ['--move', 'constructor', 'frida_libc_shim_init', 'first']
+  operations = ['--move', 'constructor', 'yszint_libc_shim_init', 'first']
   if host_os_family != 'darwin'
-    operations += ['--move', 'destructor', 'frida_libc_shim_deinit', 'first']
+    operations += ['--move', 'destructor', 'yszint_libc_shim_deinit', 'first']
   endif
-  modulated_agent = custom_target('frida-agent-modulated',
+  modulated_agent = custom_target('yszint-agent-modulated',
     input: raw_agent,
-    output: 'libfrida-agent-modulated' + shlib_suffix,
+    output: 'libyszint-agent-modulated' + shlib_suffix,
     command: modulate + operations,
   )
 
@@ -81,7 +81,7 @@ if build_agent
   else
     identity = agent_name
   endif
-  agent = custom_target('frida-agent',
+  agent = custom_target('yszint-agent',
     input: modulated_agent,
     output: need_universal_agent ? f'@agent_name@-@host_abi@' : agent_name,
     command: post_process + ['shared-library', identity],
@@ -95,7 +95,7 @@ endif
 
 if need_universal_agent
   if build_agent
-    custom_target('frida-agent-universal',
+    custom_target('yszint-agent-universal',
       input: agent,
       output: agent_name,
       command: [
@@ -110,7 +110,7 @@ if need_universal_agent
       install_dir: asset_dir,
     )
   else
-    custom_target('frida-agent-universal',
+    custom_target('yszint-agent-universal',
       output: agent_name,
       command: [
         lipo,

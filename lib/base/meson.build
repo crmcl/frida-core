@@ -32,7 +32,7 @@ endif
 if host_os == 'macos'
   base_sources += [
     'xpc.vala',
-    'frida-darwin.c',
+    'yszint-darwin.c',
   ]
 endif
 
@@ -47,7 +47,7 @@ if host_os_family == 'linux'
   ]
   extra_vala_args += [
     '--pkg=linux',
-    '--pkg=frida-atomics',
+    '--pkg=yszint-atomics',
   ]
   if have_local_backend
     extra_vala_args += '--pkg=libbpf'
@@ -101,19 +101,19 @@ endif
 if host_os_family == 'linux'
   base_vala_args += [
     '--vapidir=' + meson.current_source_dir(),
-    '--pkg=frida-linux',
+    '--pkg=yszint-linux',
     '--pkg=gio-unix-2.0',
   ]
 endif
 
-base_gir_name = f'FridaBase-@api_version@.gir'
+base_gir_name = f'YszintBase-@api_version@.gir'
 
-base = static_library('frida-base-' + api_version, base_sources,
+base = static_library('yszint-base-' + api_version, base_sources,
   c_args: frida_component_cflags,
   vala_args: [base_vala_args, '--pkg=libsoup-3.0'] + extra_vala_args,
-  vala_header: 'frida-base.h',
+  vala_header: 'yszint-base.h',
   vala_gir: base_gir_name,
-  vala_vapi: f'frida-base-@api_version@.vapi',
+  vala_vapi: f'yszint-base-@api_version@.vapi',
   dependencies: [glib_dep, gobject_dep, gio_dep, libsoup_dep, nice_dep, usrsctp_dep, gee_dep, json_glib_dep, gum_dep, openssl_dep] + extra_deps,
   install: have_in_tree_payloads,
   install_dir: [true, header_install_dir, true, false],
@@ -130,7 +130,7 @@ base_build_dir = meson.current_build_dir()
 if have_in_tree_payloads
   pkg = import('pkgconfig')
   pkg.generate(base,
-    filebase: f'frida-base-@api_version@',
+    filebase: f'yszint-base-@api_version@',
     name: 'Frida Base Library',
     version: frida_version,
     description: 'Basic building blocks',

@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaBarebone", gir_version = "1.0")]
-namespace Frida.Barebone {
+[CCode (gir_namespace = "YszintBarebone", gir_version = "1.0")]
+namespace Yszint.Barebone {
 	/**
 	 * GDB-remote client for the kernel debug stub exposed by Apple's
 	 * Virtualization.framework (the stub behind com.apple.Virtualization.VirtualMachine).

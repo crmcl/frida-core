@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaBarebone", gir_version = "1.0")]
-namespace Frida.Barebone {
+[CCode (gir_namespace = "YszintBarebone", gir_version = "1.0")]
+namespace Yszint.Barebone {
 	public class MatchPattern {
 		public size_t size;
 		public Gee.List<MatchToken> tokens = new Gee.ArrayList<MatchToken> ();

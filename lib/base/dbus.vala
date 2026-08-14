@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	// We need to tease out GDBus' private MainContext as libnice needs to know the MainContext up front :(
 	public async MainContext get_dbus_context () {
 		if (get_context_request != null) {

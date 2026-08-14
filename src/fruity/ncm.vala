@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaFruity", gir_version = "1.0")]
-namespace Frida.Fruity {
+[CCode (gir_namespace = "YszintFruity", gir_version = "1.0")]
+namespace Yszint.Fruity {
 	internal sealed class UsbNcmDriver : Object, AsyncInitable {
 		public UsbDevice device {
 			get;

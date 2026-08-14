@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	/**
 	 * Hosts a Frida portal: a rendezvous point where instrumented processes
 	 * (nodes) and controllers meet, letting controllers reach nodes without a
@@ -1117,7 +1117,7 @@ namespace Frida {
 			}
 
 			construct {
-				_icon = make_provider_icon (Frida.Data.Icons.get_portal_png_blob ().data);
+				_icon = make_provider_icon (Yszint.Data.Icons.get_portal_png_blob ().data);
 			}
 
 			public async HostSession create (HostSessionHub hub, HostSessionOptions? options, Cancellable? cancellable)
@@ -1359,7 +1359,7 @@ namespace Frida {
 
 						AuthenticationService null_auth = new NullAuthenticationService ();
 						registrations.add (
-							connection.register_object (Frida.ObjectPath.AUTHENTICATION_SERVICE, null_auth));
+							connection.register_object (Yszint.ObjectPath.AUTHENTICATION_SERVICE, null_auth));
 					} catch (IOError e) {
 						assert_not_reached ();
 					}
@@ -1580,7 +1580,7 @@ namespace Frida {
 					registrations.add (connection.register_object (ObjectPath.PORTAL_SESSION, session));
 
 					AuthenticationService null_auth = new NullAuthenticationService ();
-					registrations.add (connection.register_object (Frida.ObjectPath.AUTHENTICATION_SERVICE, null_auth));
+					registrations.add (connection.register_object (Yszint.ObjectPath.AUTHENTICATION_SERVICE, null_auth));
 				} catch (IOError e) {
 					assert_not_reached ();
 				}

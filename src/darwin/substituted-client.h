@@ -3,7 +3,7 @@
 
 /* Module substitute_daemon */
 
-#include "frida-tvos.h"
+#include "yszint-tvos.h"
 
 #include <string.h>
 #include <mach/ndr.h>

@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class ActivitySampler : Object {
 		public uint pid {
 			get;
@@ -32,7 +32,7 @@ namespace Frida {
 		}
 
 		public void start () throws Error {
-			var obj = BpfObject.open ("activity-sampler.elf", Frida.Data.HelperBackend.get_activity_sampler_elf_blob ().data);
+			var obj = BpfObject.open ("activity-sampler.elf", Yszint.Data.HelperBackend.get_activity_sampler_elf_blob ().data);
 
 			var target_tgid = obj.maps.get_by_name ("target_tgid");
 			var events = obj.maps.get_by_name ("events");

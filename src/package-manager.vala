@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	/**
 	 * Searches for and installs npm packages of Frida agents, for use with the
 	 * {@link Compiler}.

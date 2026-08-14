@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "Frida", gir_version = "1.0")]
-namespace Frida {
+[CCode (gir_namespace = "Yszint", gir_version = "1.0")]
+namespace Yszint {
 	public extern void init ();
 	public extern void init_with_runtime (Runtime runtime);
 	public extern void shutdown ();
@@ -613,7 +613,7 @@ namespace Frida {
 
 	/**
 	 * Represents a device that Frida can interact with, such as the local
-	 * system, a USB-connected phone, or a remote frida-server.
+	 * system, a USB-connected phone, or a remote yszint-server.
 	 *
 	 * Obtain one through a {@link DeviceManager}, then use it to spawn or attach
 	 * to processes.
@@ -2885,7 +2885,7 @@ namespace Frida {
 		private uint nice_registration_id;
 		private Cancellable? nice_cancellable;
 
-		private MainContext? frida_context;
+		private MainContext? yszint_context;
 		private MainContext? dbus_context;
 #endif
 
@@ -3235,7 +3235,7 @@ namespace Frida {
 		private async void do_setup_peer_connection (PeerOptions? options, Cancellable? cancellable) throws Error, IOError {
 			AgentSession server_session = active_session;
 
-			frida_context = get_main_context ();
+			yszint_context = get_main_context ();
 			dbus_context = yield get_dbus_context ();
 
 			var agent = new Nice.Agent.full (dbus_context, Nice.Compatibility.RFC5245, ICE_TRICKLE);
@@ -3367,7 +3367,7 @@ namespace Frida {
 				schedule_on_dbus_thread (() => {
 					agent.close_async.begin ();
 
-					schedule_on_frida_thread (() => {
+					schedule_on_yszint_thread (() => {
 						teardown_peer_connection.callback ();
 						return false;
 					});
@@ -3418,7 +3418,7 @@ namespace Frida {
 							var stolen_candidates = pending_candidates;
 							pending_candidates = new Gee.ArrayList<string> ();
 
-							schedule_on_frida_thread (() => {
+							schedule_on_yszint_thread (() => {
 								if (nice_agent == null)
 									return false;
 
@@ -3435,7 +3435,7 @@ namespace Frida {
 
 				gathering_handler = agent.candidate_gathering_done.connect (stream_id => {
 					schedule_on_dbus_thread (() => {
-						schedule_on_frida_thread (() => {
+						schedule_on_yszint_thread (() => {
 							if (nice_agent == null)
 								return false;
 							server_session.notify_candidate_gathering_done.begin (nice_cancellable);
@@ -3466,7 +3466,7 @@ namespace Frida {
 
 				nice_iostream = new SctpConnection (tc, answer.setup, answer.sctp_port, answer.max_message_size);
 
-				schedule_on_frida_thread (() => {
+				schedule_on_yszint_thread (() => {
 					promise.resolve (nice_iostream);
 					return false;
 				});
@@ -3475,7 +3475,7 @@ namespace Frida {
 					? "Unable to establish peer connection"
 					: e.message;
 				Error error = new Error.TRANSPORT ("%s", message);
-				schedule_on_frida_thread (() => {
+				schedule_on_yszint_thread (() => {
 					nice_component_id = 0;
 					nice_stream_id = 0;
 					nice_cancellable = null;
@@ -3555,10 +3555,10 @@ namespace Frida {
 			}
 		}
 
-		private void schedule_on_frida_thread (owned SourceFunc function) {
+		private void schedule_on_yszint_thread (owned SourceFunc function) {
 			var source = new IdleSource ();
 			source.set_callback ((owned) function);
-			source.attach (frida_context);
+			source.attach (yszint_context);
 		}
 
 		private void schedule_on_dbus_thread (owned SourceFunc function) {
@@ -4510,10 +4510,10 @@ namespace Frida {
 
 	public void _init_asset_paths () {
 		var location = AssetLocation.detect ();
-		helper_path = location.derive_asset_path ("<arch>", Config.FRIDA_HELPER_NAME);
-		agent_path = location.derive_asset_path ("<arch>", Config.FRIDA_AGENT_NAME);
+		helper_path = location.derive_asset_path ("<arch>", Config.YSZINT_HELPER_NAME);
+		agent_path = location.derive_asset_path ("<arch>", Config.YSZINT_AGENT_NAME);
 #if COMPILER_BACKEND_INSTALLED_LIBRARY || COMPILER_BACKEND_INSTALLED_EXECUTABLE
-		compiler_backend_path = location.derive_plugin_path (Config.FRIDA_COMPILER_BACKEND_NAME);
+		compiler_backend_path = location.derive_plugin_path (Config.YSZINT_COMPILER_BACKEND_NAME);
 #endif
 	}
 
@@ -4526,14 +4526,14 @@ namespace Frida {
 	}
 #endif
 
-#if HAVE_FRIDA_GLIB
+#if HAVE_YSZINT_GLIB
 	private Mutex gc_mutex;
 	private uint gc_generation = 0;
 	private bool gc_scheduled = false;
 #endif
 
 	public void on_pending_garbage (void * data) {
-#if HAVE_FRIDA_GLIB
+#if HAVE_YSZINT_GLIB
 		gc_mutex.lock ();
 		gc_generation++;
 		bool already_scheduled = gc_scheduled;

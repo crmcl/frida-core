@@ -77,21 +77,21 @@ if have_compiler_backend
     if assets_mode == 'installed'
       core_extra_link_depends += compiler_backend_binary
     else
-      compiler_data = custom_target('frida-data-compiler',
+      compiler_data = custom_target('yszint-data-compiler',
         input: [
           'compiler.resources',
           compiler_backend_binary,
         ],
         output: [
-          'frida-data-compiler.vapi',
-          'frida-data-compiler.h',
-          'frida-data-compiler.c',
-          'frida-data-compiler-blob' + resource_blob_extension,
+          'yszint-data-compiler.vapi',
+          'yszint-data-compiler.h',
+          'yszint-data-compiler.c',
+          'yszint-data-compiler-blob' + resource_blob_extension,
         ],
         command: [
           resource_compiler_cmd_array,
           '-c', '@INPUT0@',
-          '-o', meson.current_build_dir() / 'frida-data-compiler',
+          '-o', meson.current_build_dir() / 'yszint-data-compiler',
           '@INPUT1@',
         ],
       )

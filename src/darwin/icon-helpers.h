@@ -1,11 +1,11 @@
-#ifndef __FRIDA_DARWIN_ICON_HELPERS_H__
-#define __FRIDA_DARWIN_ICON_HELPERS_H__
+#ifndef __YSZINT_DARWIN_ICON_HELPERS_H__
+#define __YSZINT_DARWIN_ICON_HELPERS_H__
 
-#include "frida-core.h"
+#include "yszint-core.h"
 
-typedef gpointer FridaNativeImage;
+typedef gpointer YszintNativeImage;
 
-GVariant * _frida_icon_from_file (const gchar * filename, guint target_width, guint target_height);
-GVariant * _frida_icon_from_native_image_scaled_to (FridaNativeImage native_image, guint target_width, guint target_height);
+GVariant * _yszint_icon_from_file (const gchar * filename, guint target_width, guint target_height);
+GVariant * _yszint_icon_from_native_image_scaled_to (YszintNativeImage native_image, guint target_width, guint target_height);
 
 #endif

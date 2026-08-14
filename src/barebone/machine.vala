@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaBarebone", gir_version = "1.0")]
-namespace Frida.Barebone {
+[CCode (gir_namespace = "YszintBarebone", gir_version = "1.0")]
+namespace Yszint.Barebone {
 	public interface PhysicalMemory : Object {
 		public abstract uint8[] read (uint64 pa, size_t size) throws Error;
 		public abstract void write (uint64 pa, uint8[] data) throws Error;

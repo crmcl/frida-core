@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class CFArray<T> {
 		private CoreFoundation.Array handle;
 

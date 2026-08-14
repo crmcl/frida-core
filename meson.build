@@ -1,4 +1,4 @@
-project('frida-core', 'vala', 'c', 'cpp',
+project('yszint-core', 'vala', 'c', 'cpp',
   version: run_command(find_program('python3'), files('tools' / 'detect-version.py'),
     capture: true,
     check: true).stdout().strip(),
@@ -30,7 +30,7 @@ endif
 
 frida_version = get_option('frida_version')
 if frida_version == ''
-  frida_version = run_command(releng / 'frida_version.py', meson.project_source_root(), check: true).stdout().strip()
+  frida_version = run_command(releng / 'yszint_version.py', meson.project_source_root(), check: true).stdout().strip()
 endif
 
 is_dev = frida_version.contains('-dev.')
@@ -203,17 +203,17 @@ endif
 
 cdata = configuration_data()
 
-cdata.set_quoted('FRIDA_VERSION', frida_version)
-cdata.set('FRIDA_MAJOR_VERSION', frida_major_version)
-cdata.set('FRIDA_MINOR_VERSION', frida_minor_version)
-cdata.set('FRIDA_MICRO_VERSION', frida_micro_version)
-cdata.set('FRIDA_NANO_VERSION', frida_nano_version)
+cdata.set_quoted('YSZINT_VERSION', frida_version)
+cdata.set('YSZINT_MAJOR_VERSION', frida_major_version)
+cdata.set('YSZINT_MINOR_VERSION', frida_minor_version)
+cdata.set('YSZINT_MICRO_VERSION', frida_micro_version)
+cdata.set('YSZINT_NANO_VERSION', frida_nano_version)
 
 escaped_prefix = get_option('prefix')
 if host_os_family == 'windows'
   escaped_prefix = escaped_prefix.replace('\\', '\\\\')
 endif
-cdata.set_quoted('FRIDA_PREFIX', escaped_prefix)
+cdata.set_quoted('YSZINT_PREFIX', escaped_prefix)
 
 exe_suffix = (host_os_family == 'windows') ? '.exe' : ''
 if host_os_family == 'windows'
@@ -224,9 +224,9 @@ else
   shlib_suffix = '.so'
 endif
 
-helper_name = 'frida-helper' + exe_suffix
-agent_name = 'frida-agent' + shlib_suffix
-gadget_name = 'frida-gadget' + shlib_suffix
+helper_name = 'yszint-helper' + exe_suffix
+agent_name = 'yszint-agent' + shlib_suffix
+gadget_name = 'yszint-gadget' + shlib_suffix
 
 frida_libdir_name = f'frida-@api_version@'
 root_asset_dir = get_option('libdir') / frida_libdir_name
@@ -257,15 +257,15 @@ if assets_mode == 'auto'
   assets_mode = is_shared ? 'installed' : 'embedded'
 endif
 
-cdata.set_quoted('FRIDA_LIBDIR', get_option('libdir'))
-cdata.set_quoted('FRIDA_LIBDIR_NAME', frida_libdir_name)
+cdata.set_quoted('YSZINT_LIBDIR', get_option('libdir'))
+cdata.set_quoted('YSZINT_LIBDIR_NAME', frida_libdir_name)
 
 if assets_mode == 'embedded'
   cdata.set('HAVE_EMBEDDED_ASSETS', 1)
   vala_flags += '--define=HAVE_EMBEDDED_ASSETS'
 else
-  cdata.set_quoted('FRIDA_HELPER_NAME', helper_name)
-  cdata.set_quoted('FRIDA_AGENT_NAME', agent_name)
+  cdata.set_quoted('YSZINT_HELPER_NAME', helper_name)
+  cdata.set_quoted('YSZINT_AGENT_NAME', agent_name)
 endif
 
 cdata.set('HAVE_' + host_os_family.to_upper(), 1)
@@ -366,8 +366,8 @@ else
 endif
 have_frida_glib = glib_dep.type_name() == 'internal' or cc.has_function('g_thread_set_callbacks', dependencies: [glib_dep])
 if have_frida_glib
-  cdata.set('HAVE_FRIDA_GLIB', 1)
-  vala_flags += '--define=HAVE_FRIDA_GLIB'
+  cdata.set('HAVE_YSZINT_GLIB', 1)
+  vala_flags += '--define=HAVE_YSZINT_GLIB'
 endif
 
 have_in_tree_payloads = not have_shared_glib
@@ -572,14 +572,14 @@ if compiler_backend_opt.allowed()
       elif compiler_backend_mode == 'c-shared'
         if assets_mode == 'installed'
           vala_flags += '--define=COMPILER_BACKEND_INSTALLED_LIBRARY'
-          cdata.set_quoted('FRIDA_COMPILER_BACKEND_NAME', 'frida-compiler-backend' + shlib_suffix)
+          cdata.set_quoted('YSZINT_COMPILER_BACKEND_NAME', 'frida-compiler-backend' + shlib_suffix)
         else
           vala_flags += '--define=COMPILER_BACKEND_EMBEDDED_LIBRARY'
         endif
       elif compiler_backend_mode == 'pie'
         if assets_mode == 'installed'
           vala_flags += '--define=COMPILER_BACKEND_INSTALLED_EXECUTABLE'
-          cdata.set_quoted('FRIDA_COMPILER_BACKEND_NAME', 'frida-compiler-backend' + exe_suffix)
+          cdata.set_quoted('YSZINT_COMPILER_BACKEND_NAME', 'frida-compiler-backend' + exe_suffix)
         else
           vala_flags += '--define=COMPILER_BACKEND_EMBEDDED_EXECUTABLE'
         endif
@@ -606,8 +606,8 @@ build_gadget = get_option('gadget') \
     .allowed()
 
 build_server = get_option('server') \
-    .disable_if(not have_local_backend, error_message: 'frida-server requires the local backend to be included') \
-    .disable_if(host_os == 'watchos', error_message: 'frida-server not yet supported on watchOS') \
+    .disable_if(not have_local_backend, error_message: 'yszint-server requires the local backend to be included') \
+    .disable_if(host_os == 'watchos', error_message: 'yszint-server not yet supported on watchOS') \
     .disable_auto_if(meson.is_subproject()) \
     .allowed()
 
@@ -617,8 +617,8 @@ build_portal = get_option('portal') \
     .allowed()
 
 build_inject = get_option('inject') \
-    .disable_if(not have_local_backend, error_message: 'frida-inject requires the local backend to be included') \
-    .disable_if(host_os == 'watchos', error_message: 'frida-inject not yet supported on watchOS') \
+    .disable_if(not have_local_backend, error_message: 'yszint-inject requires the local backend to be included') \
+    .disable_if(host_os == 'watchos', error_message: 'yszint-inject not yet supported on watchOS') \
     .disable_auto_if(meson.is_subproject()) \
     .allowed()
 
@@ -976,7 +976,7 @@ configure_file(
 
 add_project_arguments(
   (cc.get_argument_syntax() == 'msvc') ? '/FI' : '-include', meson.current_build_dir() / 'config.h',
-  '-DG_LOG_DOMAIN="Frida"',
+  '-DG_LOG_DOMAIN="Yszint"',
   '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_56',
   '-DG_DISABLE_DEPRECATED',
   language: c_languages)

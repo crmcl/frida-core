@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public abstract class VirtualStream : IOStream {
 		public override InputStream input_stream {
 			get {

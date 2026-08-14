@@ -724,7 +724,7 @@ def render_vala(*, mach_numbers: Dict[int, str], bsd_numbers: Dict[int, str]) ->
     out += [
         "// AUTO-GENERATED FILE. DO NOT EDIT.\n",
         "\n",
-        "namespace Frida {\n",
+        "namespace Yszint {\n",
         "\tpublic extern unowned XnuSyscallSignature[] get_xnu_mach_traps ();\n",
         "\tpublic extern unowned XnuSyscallSignature[] get_xnu_bsd_syscalls ();\n",
         "\n",
@@ -814,7 +814,7 @@ def emit_c_signature_table(
     reverse: bool = False,
 ) -> None:
     out += [
-        f"static const FridaXnuSyscallSignature {c_var}[] =\n",
+        f"static const YszintXnuSyscallSignature {c_var}[] =\n",
         "{\n",
     ]
 
@@ -842,12 +842,12 @@ def emit_c_signature_table(
 
 def emit_c_table_getter(out: List[str], *, c_func: str, c_var: str) -> None:
     out += [
-        "FridaXnuSyscallSignature *\n",
+        "YszintXnuSyscallSignature *\n",
         f"{c_func} (int * len)\n",
         "{\n",
         "  if (len != NULL)\n",
         f"    *len = G_N_ELEMENTS ({c_var});\n",
-        f"  return (FridaXnuSyscallSignature *) {c_var};\n",
+        f"  return (YszintXnuSyscallSignature *) {c_var};\n",
         "}\n",
     ]
 

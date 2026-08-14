@@ -1,6 +1,6 @@
 base_sources = [
   'frida.vala',
-  'frida-glue.c',
+  'yszint-glue.c',
   'package-manager.vala',
   'control-service.vala',
   'portal-service.vala',
@@ -34,7 +34,7 @@ if host_os == 'android' or have_droidy_backend
 
   helpers_native_prefix = 'linux' / 'helpers' / 'artifacts' / 'native'
   fs = import('fs')
-  android_data = custom_target('frida-data-android',
+  android_data = custom_target('yszint-data-android',
     input: [
       'android.resources',
       android_helper_dex,
@@ -44,15 +44,15 @@ if host_os == 'android' or have_droidy_backend
       fs.copyfile(helpers_native_prefix / 'arm64' / 'zymbiote.elf', 'zymbiote-arm64.elf'),
     ],
     output: [
-      'frida-data-android.vapi',
-      'frida-data-android.h',
-      'frida-data-android.c',
-      'frida-data-android-blob' + resource_blob_extension,
+      'yszint-data-android.vapi',
+      'yszint-data-android.h',
+      'yszint-data-android.c',
+      'yszint-data-android-blob' + resource_blob_extension,
     ],
     command: [
       resource_compiler_cmd_array,
       '-c', '@INPUT0@',
-      '-o', meson.current_build_dir() / 'frida-data-android',
+      '-o', meson.current_build_dir() / 'yszint-data-android',
       '@INPUT1@',
       '@INPUT2@',
       '@INPUT3@',
@@ -64,7 +64,7 @@ if host_os == 'android' or have_droidy_backend
 endif
 
 if have_local_backend
-  post_process_helper = post_process + ['executable', 're.frida.Helper']
+  post_process_helper = post_process + ['executable', 're.yszint.Helper']
 
   embed_helper = [
     python,
@@ -93,23 +93,23 @@ if have_local_backend
       'windows' / 'windows-host-session-glue.c',
       'windows' / 'winjector.vala',
       'windows' / 'winjector-glue.c',
-      'windows' / 'frida-helper-process.vala',
-      'windows' / 'frida-helper-process-glue.c',
+      'windows' / 'yszint-helper-process.vala',
+      'windows' / 'yszint-helper-process-glue.c',
       'windows' / 'access-helpers.c',
     ]
     backend_vala_args += '--pkg=frida-gum-windows-1.0'
 
     helper_backend_sources = [
-      'windows' / 'frida-helper-backend.vala',
-      'windows' / 'frida-helper-backend-glue.c',
-      'windows' / 'frida-helper-types.vala',
+      'windows' / 'yszint-helper-backend.vala',
+      'windows' / 'yszint-helper-backend-glue.c',
+      'windows' / 'yszint-helper-types.vala',
       'windows' / 'wait-handle-source.c',
     ]
     helper_backend_vala_args = [
       base_vala_args,
       '--pkg=frida-gum-windows-1.0',
     ]
-    helper_backend = static_library('frida-helper-backend', helper_backend_sources,
+    helper_backend = static_library('yszint-helper-backend', helper_backend_sources,
       vala_args: helper_backend_vala_args,
       c_args: frida_component_cflags,
       dependencies: [gio_dep, gee_dep, gum_dep, base_dep],
@@ -117,16 +117,16 @@ if have_local_backend
     backend_libs += helper_backend
 
     helper_sources = [
-      'windows' / 'frida-helper-service.vala',
-      'windows' / 'frida-helper-service-glue.c',
+      'windows' / 'yszint-helper-service.vala',
+      'windows' / 'yszint-helper-service-glue.c',
     ]
-    raw_helper = executable('frida-helper-raw', helper_sources,
+    raw_helper = executable('yszint-helper-raw', helper_sources,
       vala_args: helper_backend_vala_args,
       link_with: helper_backend,
       dependencies: [gio_dep, gee_dep, gum_dep, base_dep, pipe_dep],
     )
 
-    helper = custom_target('frida-helper',
+    helper = custom_target('yszint-helper',
       input: raw_helper,
       output: helper_name,
       command: post_process_helper,
@@ -161,13 +161,13 @@ if have_local_backend
         helper_legacy = host_is_modern ? '' : helper
       endif
 
-      helper_process_data = custom_target('frida-data-helper-process',
+      helper_process_data = custom_target('yszint-data-helper-process',
         input: 'helper.resources',
         output: [
-          'frida-data-helper-process.vapi',
-          'frida-data-helper-process.h',
-          'frida-data-helper-process.c',
-          'frida-data-helper-process-blob' + resource_blob_extension,
+          'yszint-data-helper-process.vapi',
+          'yszint-data-helper-process.h',
+          'yszint-data-helper-process.c',
+          'yszint-data-helper-process-blob' + resource_blob_extension,
         ],
         command: embed_helper + [helper_modern, helper_legacy, helper_emulated_modern, helper_emulated_legacy],
         depends: helper_depends,
@@ -184,27 +184,27 @@ if have_local_backend
       'darwin' / 'darwin-host-session.vala',
       'darwin' / 'darwin-host-session-glue.m',
       'darwin' / 'fruitjector.vala',
-      'darwin' / 'frida-helper-process.vala',
+      'darwin' / 'yszint-helper-process.vala',
     ]
 
-    darwin_data = custom_target('frida-data-darwin',
+    darwin_data = custom_target('yszint-data-darwin',
       input: [
-        'darwin' / 'frida-darwin.resources',
+        'darwin' / 'yszint-darwin.resources',
         'darwin' / 'agent' / 'launchd.js',
         'darwin' / 'agent' / 'xpcproxy.js',
         reportcrash_js,
         osanalytics_js,
       ],
       output: [
-        'frida-data-darwin.vapi',
-        'frida-data-darwin.h',
-        'frida-data-darwin.c',
-        'frida-data-darwin-blob' + resource_blob_extension,
+        'yszint-data-darwin.vapi',
+        'yszint-data-darwin.h',
+        'yszint-data-darwin.c',
+        'yszint-data-darwin-blob' + resource_blob_extension,
       ],
       command: [
         resource_compiler_cmd_array,
         '-c', '@INPUT0@',
-        '-o', meson.current_build_dir() / 'frida-data-darwin',
+        '-o', meson.current_build_dir() / 'yszint-data-darwin',
         '@INPUT1@',
         '@INPUT2@',
         '@INPUT3@',
@@ -214,20 +214,20 @@ if have_local_backend
     backend_sources += [darwin_data]
 
     helper_backend_sources = [
-      'darwin' / 'frida-helper-types.vala',
+      'darwin' / 'yszint-helper-types.vala',
       'darwin' / 'policy-softener.vala',
       'darwin' / 'policy-softener-glue.c',
     ]
     if host_os in ['macos', 'ios', 'tvos', 'xros']
       helper_backend_sources += [
-        'darwin' / 'frida-helper-backend.vala',
-        'darwin' / 'frida-helper-backend-glue.m',
+        'darwin' / 'yszint-helper-backend.vala',
+        'darwin' / 'yszint-helper-backend-glue.m',
         'darwin' / 'policyd.c',
         'darwin' / 'policyd-client.c',
       ]
     else
       helper_backend_sources += [
-        'darwin' / 'frida-helper-null-backend.vala',
+        'darwin' / 'yszint-helper-null-backend.vala',
       ]
     endif
     if host_os in ['ios', 'tvos', 'xros']
@@ -238,7 +238,7 @@ if have_local_backend
       ]
     endif
     helper_backend_vala_args = base_vala_args
-    helper_backend = static_library('frida-helper-backend', helper_backend_sources,
+    helper_backend = static_library('yszint-helper-backend', helper_backend_sources,
       c_args: frida_component_cflags,
       vala_args: [
         helper_backend_vala_args,
@@ -253,18 +253,18 @@ if have_local_backend
     backend_libs += [helper_backend]
 
     helper_sources = [
-      'darwin' / 'frida-helper-service.vala',
-      'darwin' / 'frida-helper-service-glue.m',
+      'darwin' / 'yszint-helper-service.vala',
+      'darwin' / 'yszint-helper-service-glue.m',
     ]
-    helper_symlist = 'darwin' / 'frida-helper.symbols'
+    helper_symlist = 'darwin' / 'yszint-helper.symbols'
     helper_link_args = ['-Wl,-exported_symbols_list,' + meson.current_source_dir() / helper_symlist]
     helper_link_depends = [helper_symlist]
     if host_os == 'macos'
-      helper_plist = 'darwin' / 'frida-helper.plist'
+      helper_plist = 'darwin' / 'yszint-helper.plist'
       helper_link_args += ['-Wl,-sectcreate,__TEXT,__info_plist,' + meson.current_source_dir() / helper_plist]
       helper_link_depends += [helper_plist]
     endif
-    raw_helper = executable('frida-helper-raw', helper_sources,
+    raw_helper = executable('yszint-helper-raw', helper_sources,
       vala_args: [helper_backend_vala_args, '--pkg=posix'],
       link_args: [helper_link_args, backend_libs_private],
       link_depends: helper_link_depends,
@@ -275,10 +275,10 @@ if have_local_backend
 
     need_universal_helper = assets_mode == 'installed' and helper_compat != ''
 
-    helper = custom_target('frida-helper',
+    helper = custom_target('yszint-helper',
       input: [
         raw_helper,
-        'darwin' / 'frida-helper.xcent',
+        'darwin' / 'yszint-helper.xcent',
       ],
       output: need_universal_helper ? f'@helper_name@-@host_abi@' : helper_name,
       command: post_process_helper + '@INPUT1@',
@@ -288,7 +288,7 @@ if have_local_backend
     )
 
     if need_universal_helper
-      custom_target('frida-helper-universal',
+      custom_target('yszint-helper-universal',
         input: helper,
         output: helper_name,
         command: [
@@ -313,13 +313,13 @@ if have_local_backend
         helper_legacy = host_is_modern ? '' : helper
       endif
 
-      helper_process_data = custom_target('frida-data-helper-process',
+      helper_process_data = custom_target('yszint-data-helper-process',
         input: 'helper.resources',
         output: [
-          'frida-data-helper-process.vapi',
-          'frida-data-helper-process.h',
-          'frida-data-helper-process.c',
-          'frida-data-helper-process-blob' + resource_blob_extension,
+          'yszint-data-helper-process.vapi',
+          'yszint-data-helper-process.h',
+          'yszint-data-helper-process.c',
+          'yszint-data-helper-process-blob' + resource_blob_extension,
         ],
         command: embed_helper + [helper_modern, helper_legacy, helper_emulated_modern, helper_emulated_legacy],
         depends: helper_depends,
@@ -333,7 +333,7 @@ if have_local_backend
       'linux' / 'linux-host-session.vala',
       'linux' / 'linjector.vala',
       'linux' / 'linjector-glue.c',
-      'linux' / 'frida-helper-process.vala',
+      'linux' / 'yszint-helper-process.vala',
       'linux' / 'supersu.vala',
     ]
 
@@ -349,10 +349,10 @@ if have_local_backend
     endif
 
     helper_backend_sources = [
-      'linux' / 'frida-helper-backend.vala',
-      'linux' / 'frida-helper-backend-glue.c',
-      'linux' / 'frida-helper-backend-types.c',
-      'linux' / 'frida-helper-types.vala',
+      'linux' / 'yszint-helper-backend.vala',
+      'linux' / 'yszint-helper-backend-glue.c',
+      'linux' / 'yszint-helper-backend-types.c',
+      'linux' / 'yszint-helper-types.vala',
       'linux' / 'spawn-gater.vala',
       'linux' / 'activity-sampler.vala',
       'linux' / 'syscall-tracer.vala',
@@ -381,9 +381,9 @@ if have_local_backend
     helpers_native_dir = helpers_artifacts_dir / 'native' / host_lowlevel_abi
     helpers_bpf_noarch_dir = helpers_artifacts_dir / 'bpf' / ('noarch-' + host_machine.endian())
     helpers_bpf_arch_dir = helpers_artifacts_dir / 'bpf' / bpf_arch
-    helper_backend_data = custom_target('frida-data-helper-backend',
+    helper_backend_data = custom_target('yszint-data-helper-backend',
       input: [
-        'linux' / 'frida-helper-backend.resources',
+        'linux' / 'yszint-helper-backend.resources',
         helpers_native_dir / 'bootstrapper.bin',
         helpers_native_dir / 'loader.bin',
         helpers_bpf_noarch_dir  / 'activity-sampler.elf',
@@ -391,15 +391,15 @@ if have_local_backend
         helpers_bpf_arch_dir  / 'syscall-tracer.elf',
       ],
       output: [
-        'frida-data-helper-backend.vapi',
-        'frida-data-helper-backend.h',
-        'frida-data-helper-backend.c',
-        'frida-data-helper-backend-blob' + resource_blob_extension,
+        'yszint-data-helper-backend.vapi',
+        'yszint-data-helper-backend.h',
+        'yszint-data-helper-backend.c',
+        'yszint-data-helper-backend-blob' + resource_blob_extension,
       ],
       command: [
         resource_compiler_cmd_array,
         '-c', '@INPUT0@',
-        '-o', meson.current_build_dir() / 'frida-data-helper-backend',
+        '-o', meson.current_build_dir() / 'yszint-data-helper-backend',
         '@INPUT1@',
         '@INPUT2@',
         '@INPUT3@',
@@ -417,12 +417,12 @@ if have_local_backend
       gum_vala_args,
       '--pkg=posix',
     ]
-    helper_backend = static_library('frida-helper-backend', helper_backend_sources,
+    helper_backend = static_library('yszint-helper-backend', helper_backend_sources,
       c_args: frida_component_cflags,
       vala_args: [
         helper_backend_vala_args,
         '--pkg=linux',
-        '--pkg=frida-linux',
+        '--pkg=yszint-linux',
         '--pkg=frida-gum-linux-1.0',
       ],
       dependencies: [gio_dep, gio_unix_dep, gee_dep, gum_dep, base_dep] + helper_backend_extra_deps,
@@ -431,12 +431,12 @@ if have_local_backend
     backend_libs += [helper_backend]
 
     helper_sources = [
-      'linux' / 'frida-helper-service.vala',
+      'linux' / 'yszint-helper-service.vala',
     ]
-    helper_symscript = 'linux' / 'frida-helper.version'
+    helper_symscript = 'linux' / 'yszint-helper.version'
     helper_link_args = ['-Wl,--version-script,' + meson.current_source_dir() / helper_symscript]
     helper_link_depends = [helper_symscript]
-    raw_helper = executable('frida-helper-raw', helper_sources,
+    raw_helper = executable('yszint-helper-raw', helper_sources,
       vala_args: helper_backend_vala_args,
       link_args: helper_link_args,
       link_depends: helper_link_depends,
@@ -444,7 +444,7 @@ if have_local_backend
       dependencies: [gio_dep, gio_unix_dep, gee_dep, gum_dep, base_dep],
     )
 
-    helper = custom_target('frida-helper',
+    helper = custom_target('yszint-helper',
       input: raw_helper,
       output: helper_name,
       command: post_process_helper,
@@ -470,13 +470,13 @@ if have_local_backend
         helper_legacy = ''
       endif
 
-      helper_process_data = custom_target('frida-data-helper-process',
+      helper_process_data = custom_target('yszint-data-helper-process',
         input: 'helper.resources',
         output: [
-          'frida-data-helper-process.vapi',
-          'frida-data-helper-process.h',
-          'frida-data-helper-process.c',
-          'frida-data-helper-process-blob' + resource_blob_extension,
+          'yszint-data-helper-process.vapi',
+          'yszint-data-helper-process.h',
+          'yszint-data-helper-process.c',
+          'yszint-data-helper-process-blob' + resource_blob_extension,
         ],
         command: embed_helper + [helper_modern, helper_legacy, helper_emulated_modern, helper_emulated_legacy],
         depends: helper_depends,
@@ -519,13 +519,13 @@ if have_local_backend
       agent_emulated_legacy = ''
     endif
 
-    backend_sources += custom_target('frida-data-agent',
+    backend_sources += custom_target('yszint-data-agent',
       input: 'agent.resources',
       output: [
-        'frida-data-agent-blob' + resource_blob_extension,
-        'frida-data-agent.vapi',
-        'frida-data-agent.h',
-        'frida-data-agent.c',
+        'yszint-data-agent-blob' + resource_blob_extension,
+        'yszint-data-agent.vapi',
+        'yszint-data-agent.h',
+        'yszint-data-agent.c',
       ],
       command: [
         python,
@@ -557,21 +557,21 @@ if have_simmy_backend
     'simmy' / 'text-plist.vala',
   ]
 
-  simmy_data = custom_target('frida-data-simmy',
+  simmy_data = custom_target('yszint-data-simmy',
     input: [
       'simmy' / 'frida-simmy.resources',
       'simmy' / 'agent' / 'springboard.js',
     ],
     output: [
-      'frida-data-simmy.vapi',
-      'frida-data-simmy.h',
-      'frida-data-simmy.c',
-      'frida-data-simmy-blob' + resource_blob_extension,
+      'yszint-data-simmy.vapi',
+      'yszint-data-simmy.h',
+      'yszint-data-simmy.c',
+      'yszint-data-simmy-blob' + resource_blob_extension,
     ],
     command: [
       resource_compiler_cmd_array,
       '-c', '@INPUT0@',
-      '-o', meson.current_build_dir() / 'frida-data-simmy',
+      '-o', meson.current_build_dir() / 'yszint-data-simmy',
       '@INPUT1@',
     ],
   )
@@ -675,7 +675,7 @@ if have_barebone_backend
   subdir('barebone')
 endif
 
-icons_data = custom_target('frida-data-icons',
+icons_data = custom_target('yszint-data-icons',
   input: [
     'icons.resources',
     'icons' / 'local.png',
@@ -687,15 +687,15 @@ icons_data = custom_target('frida-data-icons',
     'icons' / 'portal.png',
   ],
   output: [
-    'frida-data-icons.vapi',
-    'frida-data-icons.h',
-    'frida-data-icons.c',
-    'frida-data-icons-blob' + resource_blob_extension,
+    'yszint-data-icons.vapi',
+    'yszint-data-icons.h',
+    'yszint-data-icons.c',
+    'yszint-data-icons-blob' + resource_blob_extension,
   ],
   command: [
     resource_compiler_cmd_array,
     '-c', '@INPUT0@',
-    '-o', meson.current_build_dir() / 'frida-data-icons',
+    '-o', meson.current_build_dir() / 'yszint-data-icons',
     '@INPUT1@',
     '@INPUT2@',
     '@INPUT3@',
@@ -750,12 +750,12 @@ core_vala_args = [
   '--pkg=json-glib-1.0',
 ]
 
-core_gir_name = f'Frida-@api_version@.gir'
+core_gir_name = f'Yszint-@api_version@.gir'
 
 if is_shared
-  core_lib_name = f'frida-core-@api_version@'
+  core_lib_name = f'yszint-core-@api_version@'
 else
-  core_lib_name = 'frida-core'
+  core_lib_name = 'yszint-core'
 endif
 
 core_extra_link_args = backend_libs_private
@@ -773,17 +773,17 @@ if is_shared
         core_extra_link_args += '/EXPORT:' + sym
       endforeach
     else
-      core_extra_link_args += '-Wl,--retain-symbols-file,' + symbol_map_outdir / 'frida-core.symbols'
+      core_extra_link_args += '-Wl,--retain-symbols-file,' + symbol_map_outdir / 'yszint-core.symbols'
     endif
   elif host_os_family != 'darwin'
-    core_extra_link_args += '-Wl,--version-script,' + symbol_map_outdir / 'frida-core.version'
+    core_extra_link_args += '-Wl,--version-script,' + symbol_map_outdir / 'yszint-core.version'
   endif
 endif
 
 core = library(core_lib_name, core_sources,
   c_args: frida_component_cflags,
-  vala_header: 'frida-core.h',
-  vala_vapi: 'frida-core.vapi',
+  vala_header: 'yszint-core.h',
+  vala_vapi: 'yszint-core.vapi',
   vala_args: [
     core_vala_args,
     backend_vala_args_private,

@@ -1,47 +1,47 @@
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/procfs.h>
 
-typedef struct _FridaEnumerateProcessesOperation FridaEnumerateProcessesOperation;
+typedef struct _YszintEnumerateProcessesOperation YszintEnumerateProcessesOperation;
 
-struct _FridaEnumerateProcessesOperation
+struct _YszintEnumerateProcessesOperation
 {
-  FridaScope scope;
+  YszintScope scope;
   GArray * result;
 };
 
-static void frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op);
+static void yszint_collect_process_info (guint pid, YszintEnumerateProcessesOperation * op);
 
 void
-frida_system_get_frontmost_application (FridaFrontmostQueryOptions * options, FridaHostApplicationInfo * result, GError ** error)
+yszint_system_get_frontmost_application (YszintFrontmostQueryOptions * options, YszintHostApplicationInfo * result, GError ** error)
 {
   g_set_error (error,
-      FRIDA_ERROR,
-      FRIDA_ERROR_NOT_SUPPORTED,
+      YSZINT_ERROR,
+      YSZINT_ERROR_NOT_SUPPORTED,
       "Not implemented");
 }
 
-FridaHostApplicationInfo *
-frida_system_enumerate_applications (FridaApplicationQueryOptions * options, int * result_length)
+YszintHostApplicationInfo *
+yszint_system_enumerate_applications (YszintApplicationQueryOptions * options, int * result_length)
 {
   *result_length = 0;
 
   return NULL;
 }
 
-FridaHostProcessInfo *
-frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * result_length)
+YszintHostProcessInfo *
+yszint_system_enumerate_processes (YszintProcessQueryOptions * options, int * result_length)
 {
-  FridaEnumerateProcessesOperation op;
+  YszintEnumerateProcessesOperation op;
 
-  op.scope = frida_process_query_options_get_scope (options);
-  op.result = g_array_new (FALSE, FALSE, sizeof (FridaHostProcessInfo));
+  op.scope = yszint_process_query_options_get_scope (options);
+  op.result = g_array_new (FALSE, FALSE, sizeof (YszintHostProcessInfo));
 
-  if (frida_process_query_options_has_selected_pids (options))
+  if (yszint_process_query_options_has_selected_pids (options))
   {
-    frida_process_query_options_enumerate_selected_pids (options, (GFunc) frida_collect_process_info, &op);
+    yszint_process_query_options_enumerate_selected_pids (options, (GFunc) yszint_collect_process_info, &op);
   }
   else
   {
@@ -57,7 +57,7 @@ frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * resu
 
       pid = strtoul (proc_name, &end, 10);
       if (*end == '\0')
-        frida_collect_process_info (pid, &op);
+        yszint_collect_process_info (pid, &op);
     }
 
     g_dir_close (proc_dir);
@@ -65,13 +65,13 @@ frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * resu
 
   *result_length = op.result->len;
 
-  return (FridaHostProcessInfo *) g_array_free (op.result, FALSE);
+  return (YszintHostProcessInfo *) g_array_free (op.result, FALSE);
 }
 
 static void
-frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op)
+yszint_collect_process_info (guint pid, YszintEnumerateProcessesOperation * op)
 {
-  FridaHostProcessInfo info = { 0, };
+  YszintHostProcessInfo info = { 0, };
   gchar * as_path;
   gint fd;
   static struct
@@ -92,9 +92,9 @@ frida_collect_process_info (guint pid, FridaEnumerateProcessesOperation * op)
   info.pid = pid;
   info.name = g_path_get_basename (procfs_name.info.path);
 
-  info.parameters = frida_make_parameters_dict ();
+  info.parameters = yszint_make_parameters_dict ();
 
-  if (op->scope != FRIDA_SCOPE_MINIMAL)
+  if (op->scope != YSZINT_SCOPE_MINIMAL)
   {
     g_hash_table_insert (info.parameters, g_strdup ("path"), g_variant_ref_sink (g_variant_new_string (procfs_name.info.path)));
   }
@@ -109,13 +109,13 @@ beach:
 }
 
 void
-frida_system_kill (guint pid)
+yszint_system_kill (guint pid)
 {
   kill (pid, SIGKILL);
 }
 
 gchar *
-frida_temporary_directory_get_system_tmp (void)
+yszint_temporary_directory_get_system_tmp (void)
 {
   return g_strdup (g_get_tmp_dir ());
 }

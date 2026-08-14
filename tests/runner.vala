@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public bool can_test_cross_arch_injection =
 #if CROSS_ARCH
 		true
@@ -8,7 +8,7 @@ namespace Frida {
 		;
 }
 
-namespace Frida.Test {
+namespace Yszint.Test {
 	public static void run (string[] args) {
 		Environment.init (ref args);
 
@@ -68,22 +68,22 @@ namespace Frida.Test {
 			}
 		}
 
-		Frida.SystemTest.add_tests ();
+		Yszint.SystemTest.add_tests ();
 
-		Frida.GDBTest.add_tests ();
+		Yszint.GDBTest.add_tests ();
 
 #if HAVE_LOCAL_BACKEND
-		Frida.InjectorTest.add_tests ();
+		Yszint.InjectorTest.add_tests ();
 
-		Frida.AgentTest.add_tests ();
+		Yszint.AgentTest.add_tests ();
 #endif
 #if HAVE_GADGET && !WINDOWS
-		Frida.GadgetTest.add_tests ();
+		Yszint.GadgetTest.add_tests ();
 #endif
-		Frida.HostSessionTest.add_tests ();
+		Yszint.HostSessionTest.add_tests ();
 
 #if HAVE_COMPILER_BACKEND && !QNX
-		Frida.CompilerTest.add_tests ();
+		Yszint.CompilerTest.add_tests ();
 #endif
 
 		GLib.Test.run ();
@@ -146,7 +146,7 @@ namespace Frida.Test {
 		}
 
 		string abi_name;
-		switch (Frida.Test.cpu ()) {
+		switch (Yszint.Test.cpu ()) {
 			case CPU.X86_32:
 				abi_name = "x86";
 				break;

@@ -1,4 +1,4 @@
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #include <errno.h>
 #include <pwd.h>
@@ -8,75 +8,75 @@
 #include <sys/types.h>
 #include <sys/user.h>
 
-typedef struct _FridaEnumerateProcessesOperation FridaEnumerateProcessesOperation;
+typedef struct _YszintEnumerateProcessesOperation YszintEnumerateProcessesOperation;
 
-struct _FridaEnumerateProcessesOperation
+struct _YszintEnumerateProcessesOperation
 {
-  FridaScope scope;
+  YszintScope scope;
 
   GArray * result;
 };
 
-static void frida_collect_process_info_from_pid (guint pid, FridaEnumerateProcessesOperation * op);
-static void frida_collect_process_info_from_kinfo (struct kinfo_proc * process, FridaEnumerateProcessesOperation * op);
+static void yszint_collect_process_info_from_pid (guint pid, YszintEnumerateProcessesOperation * op);
+static void yszint_collect_process_info_from_kinfo (struct kinfo_proc * process, YszintEnumerateProcessesOperation * op);
 
-static void frida_add_process_metadata (GHashTable * parameters, const struct kinfo_proc * process);
+static void yszint_add_process_metadata (GHashTable * parameters, const struct kinfo_proc * process);
 
-static struct kinfo_proc * frida_system_query_kinfo_procs (guint * count);
-static gboolean frida_system_query_proc_pathname (pid_t pid, gchar * path, gsize size);
-static GVariant * frida_query_process_argv (guint pid);
-static GVariant * frida_uid_to_name (uid_t uid);
+static struct kinfo_proc * yszint_system_query_kinfo_procs (guint * count);
+static gboolean yszint_system_query_proc_pathname (pid_t pid, gchar * path, gsize size);
+static GVariant * yszint_query_process_argv (guint pid);
+static GVariant * yszint_uid_to_name (uid_t uid);
 
 void
-frida_system_get_frontmost_application (FridaFrontmostQueryOptions * options, FridaHostApplicationInfo * result, GError ** error)
+yszint_system_get_frontmost_application (YszintFrontmostQueryOptions * options, YszintHostApplicationInfo * result, GError ** error)
 {
   g_set_error (error,
-      FRIDA_ERROR,
-      FRIDA_ERROR_NOT_SUPPORTED,
+      YSZINT_ERROR,
+      YSZINT_ERROR_NOT_SUPPORTED,
       "Not implemented");
 }
 
-FridaHostApplicationInfo *
-frida_system_enumerate_applications (FridaApplicationQueryOptions * options, int * result_length)
+YszintHostApplicationInfo *
+yszint_system_enumerate_applications (YszintApplicationQueryOptions * options, int * result_length)
 {
   *result_length = 0;
 
   return NULL;
 }
 
-FridaHostProcessInfo *
-frida_system_enumerate_processes (FridaProcessQueryOptions * options, int * result_length)
+YszintHostProcessInfo *
+yszint_system_enumerate_processes (YszintProcessQueryOptions * options, int * result_length)
 {
-  FridaEnumerateProcessesOperation op;
+  YszintEnumerateProcessesOperation op;
 
-  op.scope = frida_process_query_options_get_scope (options);
+  op.scope = yszint_process_query_options_get_scope (options);
 
-  op.result = g_array_new (FALSE, FALSE, sizeof (FridaHostProcessInfo));
+  op.result = g_array_new (FALSE, FALSE, sizeof (YszintHostProcessInfo));
 
-  if (frida_process_query_options_has_selected_pids (options))
+  if (yszint_process_query_options_has_selected_pids (options))
   {
-    frida_process_query_options_enumerate_selected_pids (options, (GFunc) frida_collect_process_info_from_pid, &op);
+    yszint_process_query_options_enumerate_selected_pids (options, (GFunc) yszint_collect_process_info_from_pid, &op);
   }
   else
   {
     struct kinfo_proc * processes;
     guint count, i;
 
-    processes = frida_system_query_kinfo_procs (&count);
+    processes = yszint_system_query_kinfo_procs (&count);
 
     for (i = 0; i != count; i++)
-      frida_collect_process_info_from_kinfo (&processes[i], &op);
+      yszint_collect_process_info_from_kinfo (&processes[i], &op);
 
     g_free (processes);
   }
 
   *result_length = op.result->len;
 
-  return (FridaHostProcessInfo *) g_array_free (op.result, FALSE);
+  return (YszintHostProcessInfo *) g_array_free (op.result, FALSE);
 }
 
 static void
-frida_collect_process_info_from_pid (guint pid, FridaEnumerateProcessesOperation * op)
+yszint_collect_process_info_from_pid (guint pid, YszintEnumerateProcessesOperation * op)
 {
   struct kinfo_proc process;
   size_t size;
@@ -91,25 +91,25 @@ frida_collect_process_info_from_pid (guint pid, FridaEnumerateProcessesOperation
   if (size == 0)
     return;
 
-  frida_collect_process_info_from_kinfo (&process, op);
+  yszint_collect_process_info_from_kinfo (&process, op);
 }
 
 static void
-frida_collect_process_info_from_kinfo (struct kinfo_proc * process, FridaEnumerateProcessesOperation * op)
+yszint_collect_process_info_from_kinfo (struct kinfo_proc * process, YszintEnumerateProcessesOperation * op)
 {
-  FridaHostProcessInfo info = { 0, };
-  FridaScope scope = op->scope;
+  YszintHostProcessInfo info = { 0, };
+  YszintScope scope = op->scope;
   gboolean still_alive;
   gchar path[PATH_MAX];
 
   info.pid = process->ki_pid;
 
-  info.parameters = frida_make_parameters_dict ();
+  info.parameters = yszint_make_parameters_dict ();
 
-  if (scope != FRIDA_SCOPE_MINIMAL)
-    frida_add_process_metadata (info.parameters, process);
+  if (scope != YSZINT_SCOPE_MINIMAL)
+    yszint_add_process_metadata (info.parameters, process);
 
-  still_alive = frida_system_query_proc_pathname (info.pid, path, sizeof (path));
+  still_alive = yszint_system_query_proc_pathname (info.pid, path, sizeof (path));
   if (still_alive)
   {
     if (path[0] != '\0')
@@ -117,13 +117,13 @@ frida_collect_process_info_from_kinfo (struct kinfo_proc * process, FridaEnumera
     else
       info.name = g_strdup (process->ki_comm);
 
-    if (scope != FRIDA_SCOPE_MINIMAL)
+    if (scope != YSZINT_SCOPE_MINIMAL)
     {
       GVariant * argv;
 
       g_hash_table_insert (info.parameters, g_strdup ("path"), g_variant_ref_sink (g_variant_new_string (path)));
 
-      argv = frida_query_process_argv (info.pid);
+      argv = yszint_query_process_argv (info.pid);
       if (argv != NULL)
         g_hash_table_insert (info.parameters, g_strdup ("argv"), g_variant_ref_sink (argv));
     }
@@ -132,28 +132,28 @@ frida_collect_process_info_from_kinfo (struct kinfo_proc * process, FridaEnumera
   if (still_alive)
     g_array_append_val (op->result, info);
   else
-    frida_host_process_info_destroy (&info);
+    yszint_host_process_info_destroy (&info);
 }
 
 void
-frida_system_kill (guint pid)
+yszint_system_kill (guint pid)
 {
   kill (pid, SIGKILL);
 }
 
 gchar *
-frida_temporary_directory_get_system_tmp (void)
+yszint_temporary_directory_get_system_tmp (void)
 {
   return g_strdup (g_get_tmp_dir ());
 }
 
 static void
-frida_add_process_metadata (GHashTable * parameters, const struct kinfo_proc * process)
+yszint_add_process_metadata (GHashTable * parameters, const struct kinfo_proc * process)
 {
   const struct timeval * started = &process->ki_start;
   GDateTime * t0, * t1;
 
-  g_hash_table_insert (parameters, g_strdup ("user"), frida_uid_to_name (process->ki_uid));
+  g_hash_table_insert (parameters, g_strdup ("user"), yszint_uid_to_name (process->ki_uid));
 
   g_hash_table_insert (parameters, g_strdup ("ppid"), g_variant_ref_sink (g_variant_new_int64 (process->ki_ppid)));
 
@@ -165,7 +165,7 @@ frida_add_process_metadata (GHashTable * parameters, const struct kinfo_proc * p
 }
 
 static struct kinfo_proc *
-frida_system_query_kinfo_procs (guint * count)
+yszint_system_query_kinfo_procs (guint * count)
 {
   gboolean success = FALSE;
   int mib[3];
@@ -210,7 +210,7 @@ beach:
 }
 
 static gboolean
-frida_system_query_proc_pathname (pid_t pid, gchar * path, gsize size)
+yszint_system_query_proc_pathname (pid_t pid, gchar * path, gsize size)
 {
   gboolean success;
   int mib[4];
@@ -232,7 +232,7 @@ frida_system_query_proc_pathname (pid_t pid, gchar * path, gsize size)
 }
 
 static GVariant *
-frida_query_process_argv (guint pid)
+yszint_query_process_argv (guint pid)
 {
   GVariant * result = NULL;
   int mib[4];
@@ -276,7 +276,7 @@ beach:
 }
 
 static GVariant *
-frida_uid_to_name (uid_t uid)
+yszint_uid_to_name (uid_t uid)
 {
   GVariant * name;
   static size_t cached_buffer_size = 0;

@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public class AssetLocation : Object {
 		public string libdir {
 			get;
@@ -23,7 +23,7 @@ namespace Frida {
 			string basename = Path.get_basename (libdir).down ();
 			if (basename == "bin" || basename == "sbin") {
 				string parent = Path.get_dirname (libdir);
-				string candidate = Path.build_filename (parent, Config.FRIDA_LIBDIR);
+				string candidate = Path.build_filename (parent, Config.YSZINT_LIBDIR);
 				if (FileUtils.test (candidate, IS_DIR))
 					libdir = candidate;
 			}
@@ -36,7 +36,7 @@ namespace Frida {
 		}
 
 		public string derive_asset_path (string arch, string filename) {
-			string root = Path.build_filename (libdir, Config.FRIDA_LIBDIR_NAME);
+			string root = Path.build_filename (libdir, Config.YSZINT_LIBDIR_NAME);
 			if (FileUtils.test (root, IS_DIR))
 #if DARWIN
 				return Path.build_filename (root, filename);
@@ -47,7 +47,7 @@ namespace Frida {
 		}
 
 		public string derive_plugin_path (string filename) {
-			return Path.build_filename (libdir, Config.FRIDA_LIBDIR_NAME, "plugins", filename);
+			return Path.build_filename (libdir, Config.YSZINT_LIBDIR_NAME, "plugins", filename);
 		}
 	}
 }

@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 #if WINDOWS
 	public sealed class FileDescriptorGuard : Object {
 		public Gum.MemoryRange agent_range {

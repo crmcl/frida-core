@@ -1,6 +1,6 @@
 // AUTO-GENERATED FILE. DO NOT EDIT.
 
-namespace Frida {
+namespace Yszint {
 	public enum LinuxSyscall {
 		READ = 0,
 		WRITE = 1,

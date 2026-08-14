@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class AndroidHelperClient : Object {
 		public AndroidHelperTransport transport {
 			get;

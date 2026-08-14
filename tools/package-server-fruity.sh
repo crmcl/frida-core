@@ -13,7 +13,7 @@ arch=$1
 prefix=$2
 output_deb=$3
 
-executable=$prefix/usr/bin/frida-server
+executable=$prefix/usr/bin/yszint-server
 if [ ! -f "$executable" ]; then
   echo "$executable: not found" > /dev/stderr
   exit 4
@@ -45,8 +45,8 @@ libdir=$pkroot/usr/lib/frida-1.0
 daedir=$pkroot/Library/LaunchDaemons
 
 mkdir -p "$bindir/"
-cp "$executable" "$bindir/frida-server"
-chmod 755 "$bindir/frida-server"
+cp "$executable" "$bindir/yszint-server"
+chmod 755 "$bindir/yszint-server"
 
 mkdir -p "$libdir/"
 cp "$agent" "$libdir/frida-agent.dylib"
@@ -59,12 +59,12 @@ mkdir -p "$daedir/"
   echo '<plist version="1.0">'
   echo "<dict>"
   echo "	<key>Label</key>"
-  echo "	<string>re.frida.server</string>"
+  echo "	<string>re.yszint.server</string>"
   echo "	<key>Program</key>"
-  echo "	<string>$sysroot/usr/sbin/frida-server</string>"
+  echo "	<string>$sysroot/usr/sbin/yszint-server</string>"
   echo "	<key>ProgramArguments</key>"
   echo "	<array>"
-  echo "		<string>$sysroot/usr/sbin/frida-server</string>"
+  echo "		<string>$sysroot/usr/sbin/yszint-server</string>"
   echo "	</array>"
   if [ $rootless -eq 0 ]; then
     echo "	<key>EnvironmentVariables</key>"
@@ -91,14 +91,14 @@ mkdir -p "$daedir/"
   echo "	<true/>"
   echo "</dict>"
   echo "</plist>"
-) > "$daedir/re.frida.server.plist"
-chmod 644 "$daedir/re.frida.server.plist"
+) > "$daedir/re.yszint.server.plist"
+chmod 644 "$daedir/re.yszint.server.plist"
 
 installed_size=$(du -sk "$tmpdir" | cut -f1)
 
 mkdir -p "$tmpdir/DEBIAN/"
 cat >"$tmpdir/DEBIAN/control" <<EOF
-Package: re.frida.server
+Package: re.yszint.server
 Name: Frida
 Version: $FRIDA_VERSION
 Priority: optional
@@ -110,14 +110,14 @@ Homepage: https://frida.re/
 Maintainer: Ole André Vadla Ravnås <oleavr@nowsecure.com>
 Author: Frida Developers <oleavr@nowsecure.com>
 Section: Development
-Conflicts: re.frida.server64
+Conflicts: re.yszint.server64
 EOF
 chmod 644 "$tmpdir/DEBIAN/control"
 
 cat >"$tmpdir/DEBIAN/extrainst_" <<EOF
 #!/bin/bash
 
-launchcfg=$sysroot/Library/LaunchDaemons/re.frida.server.plist
+launchcfg=$sysroot/Library/LaunchDaemons/re.yszint.server.plist
 launchlog=\$(mktemp)
 
 function dispose {
@@ -152,7 +152,7 @@ cat >"$tmpdir/DEBIAN/prerm" <<EOF
 #!/bin/bash
 
 if [ "\$1" = remove ] || [ "\$1" = purge ]; then
-  launchctl unload $sysroot/Library/LaunchDaemons/re.frida.server.plist &> /dev/null
+  launchctl unload $sysroot/Library/LaunchDaemons/re.yszint.server.plist &> /dev/null
 fi
 
 exit 0

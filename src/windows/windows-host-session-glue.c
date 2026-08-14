@@ -1,6 +1,6 @@
 #define COBJMACROS 1
 
-#include "frida-core.h"
+#include "yszint-core.h"
 
 #include "icon-helpers.h"
 
@@ -15,18 +15,18 @@
 
 #define PARSE_STRING_MAX_LENGTH   (40 + 1)
 
-static void frida_child_process_on_death (GPid pid, gint status, gpointer user_data);
+static void yszint_child_process_on_death (GPid pid, gint status, gpointer user_data);
 
-static WCHAR * frida_argv_to_command_line (gchar ** argv, gint argv_length);
-static WCHAR * frida_envp_to_environment_block (gchar ** envp, gint envp_length);
+static WCHAR * yszint_argv_to_command_line (gchar ** argv, gint argv_length);
+static WCHAR * yszint_envp_to_environment_block (gchar ** envp, gint envp_length);
 
-static void frida_append_n_backslashes (GString * str, guint n);
+static void yszint_append_n_backslashes (GString * str, guint n);
 
-static void frida_make_pipe (HANDLE * read, HANDLE * write);
-static void frida_ensure_not_inherited (HANDLE handle);
+static void yszint_make_pipe (HANDLE * read, HANDLE * write);
+static void yszint_ensure_not_inherited (HANDLE handle);
 
 GVariant *
-_frida_windows_host_session_provider_try_extract_icon (void)
+_yszint_windows_host_session_provider_try_extract_icon (void)
 {
   GVariant * result = NULL;
   OLECHAR my_computer_parse_string[PARSE_STRING_MAX_LENGTH];
@@ -59,7 +59,7 @@ _frida_windows_host_session_provider_try_extract_icon (void)
     if (SHGetFileInfoW ((LPCWSTR) child, 0, &file_info, sizeof (file_info), SHGFI_PIDL | SHGFI_ICON | SHGFI_SMALLICON | SHGFI_ADDOVERLAYS) == 0)
       goto next_child;
 
-    result = _frida_icon_from_native_icon_handle (file_info.hIcon, FRIDA_ICON_SMALL);
+    result = _yszint_icon_from_native_icon_handle (file_info.hIcon, YSZINT_ICON_SMALL);
 
     DestroyIcon (file_info.hIcon);
 
@@ -76,24 +76,24 @@ beach:
   return result;
 }
 
-FridaChildProcess *
-_frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar * path, FridaHostSpawnOptions * options, GError ** error)
+YszintChildProcess *
+_yszint_windows_host_session_spawn (YszintWindowsHostSession * self, const gchar * path, YszintHostSpawnOptions * options, GError ** error)
 {
-  FridaChildProcess * process = NULL;
+  YszintChildProcess * process = NULL;
   WCHAR * application_name, * command_line, * environment, * current_directory;
   STARTUPINFOW startup_info;
   HANDLE stdin_read = NULL, stdin_write = NULL;
   HANDLE stdout_read = NULL, stdout_write = NULL;
   HANDLE stderr_read = NULL, stderr_write = NULL;
   PROCESS_INFORMATION process_info;
-  FridaStdioPipes * pipes;
+  YszintStdioPipes * pipes;
   guint watch_id;
   GSource * watch;
 
   application_name = (WCHAR *) g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
 
   if (options->has_argv)
-    command_line = frida_argv_to_command_line (options->argv, options->argv_length1);
+    command_line = yszint_argv_to_command_line (options->argv, options->argv_length1);
   else
     command_line = NULL;
 
@@ -102,8 +102,8 @@ _frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar *
     gchar ** envp;
     gint envp_length;
 
-    envp = frida_host_spawn_options_compute_envp (options, &envp_length);
-    environment = frida_envp_to_environment_block (envp, envp_length);
+    envp = yszint_host_spawn_options_compute_envp (options, &envp_length);
+    environment = yszint_envp_to_environment_block (envp, envp_length);
     g_strfreev (envp);
   }
   else
@@ -121,7 +121,7 @@ _frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar *
 
   switch (options->stdio)
   {
-    case FRIDA_STDIO_INHERIT:
+    case YSZINT_STDIO_INHERIT:
       startup_info.hStdInput = GetStdHandle (STD_INPUT_HANDLE);
       startup_info.hStdOutput = GetStdHandle (STD_OUTPUT_HANDLE);
       startup_info.hStdError = GetStdHandle (STD_ERROR_HANDLE);
@@ -129,14 +129,14 @@ _frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar *
 
       break;
 
-    case FRIDA_STDIO_PIPE:
-      frida_make_pipe (&stdin_read, &stdin_write);
-      frida_make_pipe (&stdout_read, &stdout_write);
-      frida_make_pipe (&stderr_read, &stderr_write);
+    case YSZINT_STDIO_PIPE:
+      yszint_make_pipe (&stdin_read, &stdin_write);
+      yszint_make_pipe (&stdout_read, &stdout_write);
+      yszint_make_pipe (&stderr_read, &stderr_write);
 
-      frida_ensure_not_inherited (stdin_write);
-      frida_ensure_not_inherited (stdout_read);
-      frida_ensure_not_inherited (stderr_read);
+      yszint_ensure_not_inherited (stdin_write);
+      yszint_ensure_not_inherited (stdout_read);
+      yszint_ensure_not_inherited (stderr_read);
 
       startup_info.hStdInput = stdin_read;
       startup_info.hStdOutput = stdout_write;
@@ -170,13 +170,13 @@ _frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar *
 
   DebugActiveProcessStop (process_info.dwProcessId);
 
-  if (options->stdio == FRIDA_STDIO_PIPE)
+  if (options->stdio == YSZINT_STDIO_PIPE)
   {
     CloseHandle (stdin_read);
     CloseHandle (stdout_write);
     CloseHandle (stderr_write);
 
-    pipes = frida_stdio_pipes_new (
+    pipes = yszint_stdio_pipes_new (
         g_win32_output_stream_new (stdin_write, TRUE),
         g_win32_input_stream_new (stdout_read, TRUE),
         g_win32_input_stream_new (stderr_read, TRUE));
@@ -186,7 +186,7 @@ _frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar *
     pipes = NULL;
   }
 
-  process = frida_child_process_new (
+  process = yszint_child_process_new (
       G_OBJECT (self),
       process_info.dwProcessId,
       process_info.hProcess,
@@ -196,12 +196,12 @@ _frida_windows_host_session_spawn (FridaWindowsHostSession * self, const gchar *
   watch_id = g_child_watch_add_full (
       G_PRIORITY_DEFAULT,
       process_info.hProcess,
-      frida_child_process_on_death,
+      yszint_child_process_on_death,
       g_object_ref (process),
       g_object_unref);
   watch = g_main_context_find_source_by_id (g_main_context_get_thread_default (), watch_id);
   g_assert (watch != NULL);
-  frida_child_process_set_watch (process, watch);
+  yszint_child_process_set_watch (process, watch);
 
   goto beach;
 
@@ -213,21 +213,21 @@ create_process_failed:
     if (last_error == ERROR_BAD_EXE_FORMAT)
     {
       g_set_error (error,
-          FRIDA_ERROR,
-          FRIDA_ERROR_EXECUTABLE_NOT_SUPPORTED,
+          YSZINT_ERROR,
+          YSZINT_ERROR_EXECUTABLE_NOT_SUPPORTED,
           "Unable to spawn executable at '%s': unsupported file format",
           path);
     }
     else
     {
       g_set_error (error,
-          FRIDA_ERROR,
-          FRIDA_ERROR_NOT_SUPPORTED,
+          YSZINT_ERROR,
+          YSZINT_ERROR_NOT_SUPPORTED,
           "Unable to spawn executable at '%s': 0x%08lx",
           path, last_error);
     }
 
-    if (options->stdio == FRIDA_STDIO_PIPE)
+    if (options->stdio == YSZINT_STDIO_PIPE)
     {
       CloseHandle (stdin_read);
       CloseHandle (stdin_write);
@@ -253,7 +253,7 @@ beach:
 }
 
 gboolean
-_frida_windows_host_session_process_is_alive (guint pid)
+_yszint_windows_host_session_process_is_alive (guint pid)
 {
   HANDLE process;
   DWORD res;
@@ -270,39 +270,39 @@ _frida_windows_host_session_process_is_alive (guint pid)
 }
 
 void
-_frida_child_process_do_close (FridaChildProcess * self)
+_yszint_child_process_do_close (YszintChildProcess * self)
 {
   GSource * watch;
 
-  watch = frida_child_process_get_watch (self);
+  watch = yszint_child_process_get_watch (self);
   if (watch != NULL)
     g_source_destroy (watch);
 
-  CloseHandle (frida_child_process_get_handle (self));
-  CloseHandle (frida_child_process_get_main_thread (self));
+  CloseHandle (yszint_child_process_get_handle (self));
+  CloseHandle (yszint_child_process_get_main_thread (self));
 }
 
 void
-_frida_child_process_do_resume (FridaChildProcess * self)
+_yszint_child_process_do_resume (YszintChildProcess * self)
 {
-  ResumeThread (frida_child_process_get_main_thread (self));
+  ResumeThread (yszint_child_process_get_main_thread (self));
 }
 
 static void
-frida_child_process_on_death (GPid pid, gint status, gpointer user_data)
+yszint_child_process_on_death (GPid pid, gint status, gpointer user_data)
 {
-  FridaChildProcess * self = user_data;
+  YszintChildProcess * self = user_data;
 
   (void) pid;
 
-  _frida_windows_host_session_on_child_dead (
-      FRIDA_WINDOWS_HOST_SESSION (frida_child_process_get_parent (self)),
+  _yszint_windows_host_session_on_child_dead (
+      YSZINT_WINDOWS_HOST_SESSION (yszint_child_process_get_parent (self)),
       self,
       status);
 }
 
 static WCHAR *
-frida_argv_to_command_line (gchar ** argv, gint argv_length)
+yszint_argv_to_command_line (gchar ** argv, gint argv_length)
 {
   GString * line;
   WCHAR * line_utf16;
@@ -346,17 +346,17 @@ frida_argv_to_command_line (gchar ** argv, gint argv_length)
 
         if (*c == '\0')
         {
-          frida_append_n_backslashes (line, num_backslashes * 2);
+          yszint_append_n_backslashes (line, num_backslashes * 2);
           break;
         }
         else if (*c == '"')
         {
-          frida_append_n_backslashes (line, (num_backslashes * 2) + 1);
+          yszint_append_n_backslashes (line, (num_backslashes * 2) + 1);
           g_string_append_c (line, *c);
         }
         else
         {
-          frida_append_n_backslashes (line, num_backslashes);
+          yszint_append_n_backslashes (line, num_backslashes);
           g_string_append_unichar (line, g_utf8_get_char (c));
         }
       }
@@ -373,7 +373,7 @@ frida_argv_to_command_line (gchar ** argv, gint argv_length)
 }
 
 static WCHAR *
-frida_envp_to_environment_block (gchar ** envp, gint envp_length)
+yszint_envp_to_environment_block (gchar ** envp, gint envp_length)
 {
   GString * block;
 
@@ -406,7 +406,7 @@ frida_envp_to_environment_block (gchar ** envp, gint envp_length)
 }
 
 static void
-frida_append_n_backslashes (GString * str, guint n)
+yszint_append_n_backslashes (GString * str, guint n)
 {
   guint i;
 
@@ -415,7 +415,7 @@ frida_append_n_backslashes (GString * str, guint n)
 }
 
 static void
-frida_make_pipe (HANDLE * read, HANDLE * write)
+yszint_make_pipe (HANDLE * read, HANDLE * write)
 {
   SECURITY_ATTRIBUTES attributes;
   DWORD default_buffer_size = 0;
@@ -430,7 +430,7 @@ frida_make_pipe (HANDLE * read, HANDLE * write)
 }
 
 static void
-frida_ensure_not_inherited (HANDLE handle)
+yszint_ensure_not_inherited (HANDLE handle)
 {
   G_GNUC_UNUSED BOOL inherit_flag_updated;
 

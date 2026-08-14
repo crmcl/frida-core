@@ -1,5 +1,5 @@
-[CCode (gir_namespace = "FridaLLDB", gir_version = "1.0")]
-namespace Frida.LLDB {
+[CCode (gir_namespace = "YszintLLDB", gir_version = "1.0")]
+namespace Yszint.LLDB {
 	public sealed class Client : GDB.Client {
 		public Process? process {
 			get {
@@ -535,7 +535,7 @@ namespace Frida.LLDB {
 		AUTO,
 		DISABLE;
 
-		public static ASLR from_nick (string nick) throws Frida.Error {
+		public static ASLR from_nick (string nick) throws Yszint.Error {
 			return Marshal.enum_from_nick<ASLR> (nick);
 		}
 	}
@@ -855,7 +855,7 @@ namespace Frida.LLDB {
 		TARGET_EXC_SOFTWARE,
 		TARGET_EXC_BREAKPOINT;
 
-		public static Signal from_nick (string nick) throws Frida.Error {
+		public static Signal from_nick (string nick) throws Yszint.Error {
 			return Marshal.enum_from_nick<Signal> (nick);
 		}
 
@@ -884,7 +884,7 @@ namespace Frida.LLDB {
 		EXC_GUARD,
 		EXC_CORPSE_NOTIFY;
 
-		public static MachExceptionType from_nick (string nick) throws Frida.Error {
+		public static MachExceptionType from_nick (string nick) throws Yszint.Error {
 			return Marshal.enum_from_nick<MachExceptionType> (nick);
 		}
 

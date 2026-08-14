@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	private sealed class ProcMemInjectSession : Object {
 		public uint pid {
 			get;
@@ -195,7 +195,7 @@ namespace Frida {
 
 		// The mmap()ed region carries the loader, the code the winner runs and the read-only
 		// libc table and argument strings it reads — all R-X. The one target-writable datum
-		// is the loader context (frida_load stores its worker handle there), so it sits on a
+		// is the loader context (yszint_load stores its worker handle there), so it sits on a
 		// trailing page of its own that the winner flips to RW before invoking the loader.
 		// W and X thus stay disjoint without ever mapping the region RWX.
 		private struct RegionLayout {
@@ -209,7 +209,7 @@ namespace Frida {
 			public size_t total;
 
 			public static RegionLayout compute (InjectSpec spec, string fallback_address) {
-				size_t loader_size = Frida.Data.HelperBackend.get_loader_bin_blob ().data.length;
+				size_t loader_size = Yszint.Data.HelperBackend.get_loader_bin_blob ().data.length;
 				size_t entrypoint_size = make_cstring (spec.entrypoint).length;
 				size_t data_size = make_cstring (spec.data).length;
 				size_t fallback_size = make_cstring (fallback_address).length;
@@ -264,7 +264,7 @@ namespace Frida {
 		}
 
 		private bool region_holds_loader (uint64 address) throws Error {
-			unowned uint8[] loader = Frida.Data.HelperBackend.get_loader_bin_blob ().data;
+			unowned uint8[] loader = Yszint.Data.HelperBackend.get_loader_bin_blob ().data;
 			uint8[] current = mem.read_memory (address, loader.length);
 			return Memory.cmp (current, loader, loader.length) == 0;
 		}
@@ -285,7 +285,7 @@ namespace Frida {
 
 		private void write_region (uint64 region_base, RegionLayout l, InjectSpec spec, string fallback_address,
 				RemoteLibcApi libc, uint64 target, uint64 mprotect_impl) throws Error {
-			mem.write_memory (region_base, Frida.Data.HelperBackend.get_loader_bin_blob ().data);
+			mem.write_memory (region_base, Yszint.Data.HelperBackend.get_loader_bin_blob ().data);
 			mem.write_memory (region_base + l.entry_offset, build_region_code (region_base, l, target, mprotect_impl));
 
 			var ctx = HelperLoaderContext ();
@@ -458,7 +458,7 @@ namespace Frida {
 #endif
 		}
 
-		// Only the winner reaches here. Flip the context page to RW so frida_load can
+		// Only the winner reaches here. Flip the context page to RW so yszint_load can
 		// store its worker handle, run the loader (which spawns the worker thread), then
 		// restore the frame and fall back into the real trigger to satisfy the call that
 		// brought us in. By now the trigger's first instruction is blocked, so the branch

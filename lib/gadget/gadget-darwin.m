@@ -6,9 +6,9 @@
 # define __WATCHOS_PROHIBITED
 #endif
 
-#include "frida-gadget.h"
+#include "yszint-gadget.h"
 
-#include "frida-base.h"
+#include "yszint-base.h"
 
 #import <Foundation/Foundation.h>
 #include <gum/gumdarwin.h>

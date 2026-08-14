@@ -1,0 +1,7 @@
+{
+  global:
+    yszint_agent_main;
+
+  local:
+    *;
+};

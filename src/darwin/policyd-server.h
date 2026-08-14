@@ -1,7 +1,7 @@
-#ifndef	_frida_policyd_server_
-#define	_frida_policyd_server_
+#ifndef	_yszint_policyd_server_
+#define	_yszint_policyd_server_
 
-/* Module frida_policyd */
+/* Module yszint_policyd */
 
 #include <string.h>
 #include <mach/ndr.h>
@@ -73,9 +73,9 @@ typedef function_table_entry   *function_table_t;
 #endif /* FUNCTION_PTR_T */
 #endif /* AUTOTEST */
 
-#ifndef	frida_policyd_MSG_COUNT
-#define	frida_policyd_MSG_COUNT	1
-#endif	/* frida_policyd_MSG_COUNT */
+#ifndef	yszint_policyd_MSG_COUNT
+#define	yszint_policyd_MSG_COUNT	1
+#endif	/* yszint_policyd_MSG_COUNT */
 
 #include <mach/std_types.h>
 #include <mach/mig.h>
@@ -91,14 +91,14 @@ __BeforeMigServerHeader
 #endif
 
 
-/* Routine frida_policyd_soften */
+/* Routine yszint_policyd_soften */
 #ifdef	mig_external
 mig_external
 #else
 extern
 #endif	/* mig_external */
 MIG_SERVER_ROUTINE
-kern_return_t frida_policyd_soften
+kern_return_t yszint_policyd_soften
 (
 	mach_port_t server,
 	int pid,
@@ -110,7 +110,7 @@ mig_external
 #else
 extern
 #endif	/* mig_external */
-boolean_t frida_policyd_server(
+boolean_t yszint_policyd_server(
 		mach_msg_header_t *InHeadP,
 		mach_msg_header_t *OutHeadP);
 
@@ -119,12 +119,12 @@ mig_external
 #else
 extern
 #endif	/* mig_external */
-mig_routine_t frida_policyd_server_routine(
+mig_routine_t yszint_policyd_server_routine(
 		mach_msg_header_t *InHeadP);
 
 
 /* Description of this subsystem, for use in direct RPC */
-extern const struct frida_policyd_subsystem {
+extern const struct yszint_policyd_subsystem {
 	mig_server_routine_t	server;	/* Server routine */
 	mach_msg_id_t	start;	/* Min routine number */
 	mach_msg_id_t	end;	/* Max routine number + 1 */
@@ -132,12 +132,12 @@ extern const struct frida_policyd_subsystem {
 	vm_address_t	reserved;	/* Reserved */
 	struct routine_descriptor	/*Array of routine descriptors */
 		routine[1];
-} frida_policyd_subsystem;
+} yszint_policyd_subsystem;
 
 /* typedefs for all requests */
 
-#ifndef __Request__frida_policyd_subsystem__defined
-#define __Request__frida_policyd_subsystem__defined
+#ifndef __Request__yszint_policyd_subsystem__defined
+#define __Request__yszint_policyd_subsystem__defined
 
 #ifdef  __MigPackStructs
 #pragma pack(push, 4)
@@ -146,25 +146,25 @@ extern const struct frida_policyd_subsystem {
 		mach_msg_header_t Head;
 		NDR_record_t NDR;
 		int pid;
-	} __Request__frida_policyd_soften_t __attribute__((unused));
+	} __Request__yszint_policyd_soften_t __attribute__((unused));
 #ifdef  __MigPackStructs
 #pragma pack(pop)
 #endif
-#endif /* !__Request__frida_policyd_subsystem__defined */
+#endif /* !__Request__yszint_policyd_subsystem__defined */
 
 
 /* union of all requests */
 
-#ifndef __RequestUnion__frida_policyd_subsystem__defined
-#define __RequestUnion__frida_policyd_subsystem__defined
-union __RequestUnion__frida_policyd_subsystem {
-	__Request__frida_policyd_soften_t Request_frida_policyd_soften;
+#ifndef __RequestUnion__yszint_policyd_subsystem__defined
+#define __RequestUnion__yszint_policyd_subsystem__defined
+union __RequestUnion__yszint_policyd_subsystem {
+	__Request__yszint_policyd_soften_t Request_yszint_policyd_soften;
 };
-#endif /* __RequestUnion__frida_policyd_subsystem__defined */
+#endif /* __RequestUnion__yszint_policyd_subsystem__defined */
 /* typedefs for all replies */
 
-#ifndef __Reply__frida_policyd_subsystem__defined
-#define __Reply__frida_policyd_subsystem__defined
+#ifndef __Reply__yszint_policyd_subsystem__defined
+#define __Reply__yszint_policyd_subsystem__defined
 
 #ifdef  __MigPackStructs
 #pragma pack(push, 4)
@@ -174,29 +174,29 @@ union __RequestUnion__frida_policyd_subsystem {
 		NDR_record_t NDR;
 		kern_return_t RetCode;
 		int error_code;
-	} __Reply__frida_policyd_soften_t __attribute__((unused));
+	} __Reply__yszint_policyd_soften_t __attribute__((unused));
 #ifdef  __MigPackStructs
 #pragma pack(pop)
 #endif
-#endif /* !__Reply__frida_policyd_subsystem__defined */
+#endif /* !__Reply__yszint_policyd_subsystem__defined */
 
 
 /* union of all replies */
 
-#ifndef __ReplyUnion__frida_policyd_subsystem__defined
-#define __ReplyUnion__frida_policyd_subsystem__defined
-union __ReplyUnion__frida_policyd_subsystem {
-	__Reply__frida_policyd_soften_t Reply_frida_policyd_soften;
+#ifndef __ReplyUnion__yszint_policyd_subsystem__defined
+#define __ReplyUnion__yszint_policyd_subsystem__defined
+union __ReplyUnion__yszint_policyd_subsystem {
+	__Reply__yszint_policyd_soften_t Reply_yszint_policyd_soften;
 };
-#endif /* __ReplyUnion__frida_policyd_subsystem__defined */
+#endif /* __ReplyUnion__yszint_policyd_subsystem__defined */
 
-#ifndef subsystem_to_name_map_frida_policyd
-#define subsystem_to_name_map_frida_policyd \
-    { "frida_policyd_soften", 31337 }
+#ifndef subsystem_to_name_map_yszint_policyd
+#define subsystem_to_name_map_yszint_policyd \
+    { "yszint_policyd_soften", 31337 }
 #endif
 
 #ifdef __AfterMigServerHeader
 __AfterMigServerHeader
 #endif /* __AfterMigServerHeader */
 
-#endif	 /* _frida_policyd_server_ */
+#endif	 /* _yszint_policyd_server_ */

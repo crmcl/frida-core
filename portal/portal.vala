@@ -1,4 +1,4 @@
-namespace Frida.Portal {
+namespace Yszint.Portal {
 	private static Application application;
 
 	private static bool output_version = false;

@@ -1,0 +1,8 @@
+{
+  global:
+    yszint_agent_main;
+    JNI_OnLoad;
+
+  local:
+    *;
+};

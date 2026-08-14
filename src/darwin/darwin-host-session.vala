@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 	public sealed class DarwinHostSessionBackend : LocalHostSessionBackend {
 		protected override LocalHostSessionProvider make_provider () {
 			return new DarwinHostSessionProvider ();
@@ -39,7 +39,7 @@ namespace Frida {
 #if HAVE_EMBEDDED_ASSETS
 				return null;
 #else
-				return Frida.agent_path;
+				return Yszint.agent_path;
 #endif
 			}
 		}
@@ -75,7 +75,7 @@ namespace Frida {
 			injector.uninjected.connect (on_uninjected);
 
 #if HAVE_EMBEDDED_ASSETS
-			var blob = Frida.Data.Agent.get_frida_agent_dylib_blob ();
+			var blob = Yszint.Data.Agent.get_yszint_agent_dylib_blob ();
 			agent = new AgentResource (blob.name, copy_to_aligned_pages (blob.data), tempdir);
 #endif
 
@@ -320,7 +320,7 @@ namespace Frida {
 		private async uint inject_agent (uint pid, string agent_parameters, Cancellable? cancellable) throws Error, IOError {
 			uint id;
 
-			unowned string entrypoint = "frida_agent_main";
+			unowned string entrypoint = "yszint_agent_main";
 #if HAVE_EMBEDDED_ASSETS
 			id = yield fruitjector.inject_library_resource (pid, agent, entrypoint, agent_parameters, cancellable);
 #else
@@ -990,7 +990,7 @@ namespace Frida {
 		}
 
 		protected override async string? load_source (Cancellable? cancellable) throws Error, IOError {
-			string * raw_source = Frida.Data.Darwin.get_launchd_js_blob ().data;
+			string * raw_source = Yszint.Data.Darwin.get_launchd_js_blob ().data;
 			return raw_source->replace ("@REPORT_CRASHES@",
 				((DarwinHostSession) connection.host_session).report_crashes.to_string ());
 		}
@@ -1034,7 +1034,7 @@ namespace Frida {
 		}
 
 		protected override async string? load_source (Cancellable? cancellable) throws Error, IOError {
-			return (string) Frida.Data.Darwin.get_xpcproxy_js_blob ().data;
+			return (string) Yszint.Data.Darwin.get_xpcproxy_js_blob ().data;
 		}
 	}
 
@@ -1266,7 +1266,7 @@ namespace Frida {
 		}
 
 		protected override async string? load_source (Cancellable? cancellable) throws Error, IOError {
-			return (string) Frida.Data.Darwin.get_reportcrash_js_blob ().data;
+			return (string) Yszint.Data.Darwin.get_reportcrash_js_blob ().data;
 		}
 	}
 
@@ -1307,7 +1307,7 @@ namespace Frida {
 		}
 
 		protected override async string? load_source (Cancellable? cancellable) throws Error, IOError {
-			return (string) Frida.Data.Darwin.get_osanalytics_js_blob ().data;
+			return (string) Yszint.Data.Darwin.get_osanalytics_js_blob ().data;
 		}
 	}
 #endif

@@ -1,4 +1,4 @@
-namespace Frida {
+namespace Yszint {
 #if DARWIN
 	public sealed class UnwindSitter : Object, Gum.UnwindSectionsProvider {
 		public weak ProcessInvader invader {

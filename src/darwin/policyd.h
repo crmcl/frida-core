@@ -1,10 +1,10 @@
-#ifndef __FRIDA_POLICYD_H__
-#define __FRIDA_POLICYD_H__
+#ifndef __YSZINT_POLICYD_H__
+#define __YSZINT_POLICYD_H__
 
 #include "policyd-client.h"
 
-#define FRIDA_POLICYD_SERVICE_NAME "re.frida.policyd"
+#define YSZINT_POLICYD_SERVICE_NAME "re.yszint.policyd"
 
-int frida_policyd_main (void);
+int yszint_policyd_main (void);
 
 #endif
